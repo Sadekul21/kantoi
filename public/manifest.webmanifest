@@ -1,0 +1,12 @@
+{
+  "name": "KANTOI! — Catch the lie",
+  "short_name": "KANTOI!",
+  "description": "1-minute games to spot scams, fake news and AI mistakes.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F7F5",
+  "theme_color": "#0E3B43",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,26 +1,100 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* KANTOI! colours and fonts. Use them in classes like bg-teal, text-orange, font-display. */
+@theme {
+  --color-ink: #0b1f24;
+  --color-body: #33474b;
+  --color-muted: #5b6b6e;
+  --color-page: #f4f7f5;
+  --color-line: #dce5e1;
+
+  --color-teal: #0e3b43;
+  --color-teal-dark: #0b2a30;
+  --color-cyan: #0e7490;
+  --color-cyan-soft: #d5f0f4;
+  --color-mint: #5eead4;
+
+  --color-orange: #ff6b2c;
+  --color-orange-dark: #e8590c;
+  --color-orange-soft: #ffe8db;
+
+  --color-berry: #9d174d;
+  --color-berry-soft: #fce8f0;
+
+  --color-leaf: #15803d;
+  --color-leaf-soft: #e7f6ec;
+
+  --color-sun: #ffd23f;
+  --color-danger: #b42318;
+  --color-danger-soft: #fef3f2;
+
+  --font-sans: "Plus Jakarta Sans", "Noto Sans SC", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Noto Sans SC", system-ui, sans-serif;
+  --font-logo: "Fredoka", "Noto Sans SC", system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Faint grid behind the dark sections, like a detective's case board */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Yellow and black caution stripes */
+.caution-stripes {
+  background-image: repeating-linear-gradient(-45deg, #ffd23f 0 22px, #0b1f24 22px 44px);
+}
+
+@keyframes tape-move {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.tape-move {
+  animation: tape-move 28s linear infinite;
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+.float-y {
+  animation: float-y 4s ease-in-out infinite;
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+.bob {
+  animation: bob 5s ease-in-out infinite;
+}
+
+@keyframes scan {
+  0%, 100% { top: 12%; }
+  50% { top: 82%; }
+}
+.scan-line {
+  animation: scan 3s ease-in-out infinite;
+}
+
+/* People who turn off motion in their phone settings get a calm page */
+@media (prefers-reduced-motion: reduce) {
+  .tape-move, .float-y, .bob, .scan-line {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }
