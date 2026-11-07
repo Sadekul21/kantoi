@@ -47,6 +47,7 @@ export default function Navbar({ locale }: { locale: Locale }) {
 
   const links = [
     { href: `/${locale}/math`, label: ui.nav.math },
+    { href: `/${locale}/tech`, label: ui.nav.tech },
     { href: `/${locale}/scams`, label: ui.nav.scams },
     { href: `/${locale}/semak`, label: ui.nav.semak },
     { href: `/${locale}/league`, label: ui.nav.league },
@@ -99,7 +100,7 @@ export default function Navbar({ locale }: { locale: Locale }) {
   ) : (
     <button
       onClick={handleSignIn}
-      className="rounded-xl bg-orange px-5 py-2.5 text-sm font-extrabold text-white shadow-[0_3px_0_#C2410C] transition hover:brightness-105"
+      className="whitespace-nowrap rounded-xl bg-orange px-4 py-2.5 text-sm font-extrabold text-white shadow-[0_3px_0_#C2410C] transition hover:brightness-105"
     >
       {ui.nav.signIn}
     </button>
@@ -107,12 +108,12 @@ export default function Navbar({ locale }: { locale: Locale }) {
 
   return (
     <header className="bg-grid relative z-30 border-b border-white/10 bg-teal text-white">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4">
         <Link href={`/${locale}`} aria-label="KANTOI! home">
           <Logo onDark size={42} />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-5 whitespace-nowrap text-[15px] font-semibold xl:flex">
+        <nav aria-label="Main" className="hidden items-center gap-4 whitespace-nowrap text-[14px] font-semibold xl:flex 2xl:gap-5 2xl:text-[15px]">
           {links.map((link) => (
             <Link key={link.href} href={link.href} className="text-cyan-soft transition hover:text-white">
               {link.label}

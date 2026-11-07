@@ -70,6 +70,7 @@ export default function LeagueBoard({ locale }: { locale: Locale }) {
   const ways = [
     { emoji: "🧮", label: ui.league.mathTest, points: MATH_POINTS, unit: ui.league.perTest, href: `${base}/math` },
     { emoji: "🏆", label: ui.league.mathMaster, points: MASTER_POINTS, unit: ui.league.perMaster, href: `${base}/math` },
+    { emoji: "🛡️", label: ui.league.techMission, points: "15–25", unit: ui.league.perMission, href: `${base}/tech` },
     { emoji: "🤖", label: ui.home.aiTitle, points: POINTS.ai, unit: ui.league.perLevel, href: `${base}/play/ai-bohong` },
     { emoji: "📱", label: ui.home.scamTitle, points: POINTS.scam, unit: ui.league.perLevel, href: `${base}/play/scam-hunter` },
     { emoji: "📰", label: ui.home.faktaTitle, points: POINTS.fakta, unit: ui.league.perLevel, href: `${base}/play/fakta-auta` },

@@ -11,6 +11,7 @@ import { isLocale } from "@/i18n/config";
 import { getUI } from "@/i18n/ui";
 import { getMathUI } from "@/math/ui";
 import { getScamUI } from "@/data/scamLibraryUi";
+import { getTechUI } from "@/tech/ui";
 
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -19,6 +20,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const home = ui.home;
   const math = getMathUI(lang);
   const scamUi = getScamUI(lang);
+  const tech = getTechUI(lang);
   const lossValue = { en: "RM2.77 billion", ms: "RM2.77 bilion", zh: "RM27.7 亿" };
 
   const cases = [
@@ -239,6 +241,23 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </Reveal>
           ))}
         </div>
+
+        {/* Tech City — cyber security & data missions */}
+        <Reveal>
+          <Link href={`/${lang}/tech`} className="group relative flex flex-wrap items-center gap-5 overflow-hidden rounded-[26px] bg-[#0B1F24] p-6 text-white transition hover:shadow-2xl sm:p-7">
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-4xl" aria-hidden="true">
+              🏙️
+            </span>
+            <div className="min-w-[200px] flex-1">
+              <p className="text-xs font-extrabold uppercase tracking-wide text-mint">{tech.badge}</p>
+              <h3 className="font-display text-2xl font-extrabold">
+                {tech.heroTitle} <span className="text-[#FF8A4C]">{tech.heroTitle2}</span>
+              </h3>
+              <p className="mt-1 text-[15px] text-[#C8E6EA]">🛡️ Cyber Fort · 📊 Data Port · 🌱 → 🔧 → 🚀</p>
+            </div>
+            <span className="rounded-xl bg-orange px-5 py-3 font-extrabold text-white shadow-[0_4px_0_#C2410C] transition group-hover:translate-x-1">{tech.enter} →</span>
+          </Link>
+        </Reveal>
 
         {/* Scam Library — the knowledge behind cases 02–04 */}
         <Reveal>

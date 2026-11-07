@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Copy, Loader2, MessageCircle, Plus, Send } from "lucide-react";
+import { Copy, Loader2, MessageCircle, Plus, Send, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import SignInPrompt from "@/components/SignInPrompt";
 import type { Locale } from "@/i18n/config";
@@ -62,15 +62,20 @@ export default function FamilyDashboard({ locale }: { locale: Locale }) {
     toast.success(ui.common.copied);
   }
 
-  // The link goes on its own line so chat apps turn it into a tappable link.
-  function handleWhatsApp(id: string) {
-    const text = `${ui.family.shareText}\n${shareLink(id)}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-  }
+  // Share links are real <a> tags (not window.open), so phones open the WhatsApp /
+  // Telegram app directly and pop-up blockers don't stop them.
+  // The challenge link goes on its own line so chat apps make it tappable.
+  const whatsappHref = (id: string) => `https://api.whatsapp.com/send?text=${encodeURIComponent(`${ui.family.shareText}\n${shareLink(id)}`)}`;
+  const telegramHref = (id: string) => `https://t.me/share/url?url=${encodeURIComponent(shareLink(id))}&text=${encodeURIComponent(ui.family.shareText)}`;
 
-  function handleTelegram(id: string) {
-    const url = `https://t.me/share/url?url=${encodeURIComponent(shareLink(id))}&text=${encodeURIComponent(ui.family.shareText)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+  // Phones have a built-in share sheet (WhatsApp, Telegram, Messenger, SMS…).
+  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  async function handleShare(id: string) {
+    try {
+      await navigator.share({ title: "KANTOI!", text: ui.family.shareText, url: shareLink(id) });
+    } catch {
+      // The person closed the share sheet — nothing to do.
+    }
   }
 
   // Links from localhost only work on this computer (phones can't open them).
@@ -104,12 +109,17 @@ export default function FamilyDashboard({ locale }: { locale: Locale }) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <code className="rounded-lg bg-page px-3 py-1.5 text-sm font-bold">{challenge.id}</code>
               <div className="flex flex-wrap gap-2">
-                <button onClick={() => handleWhatsApp(challenge.id)} className="flex items-center gap-2 rounded-xl bg-leaf px-4 py-2.5 text-sm font-bold text-white">
+                <a href={whatsappHref(challenge.id)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-xl bg-leaf px-4 py-2.5 text-sm font-bold text-white">
                   <MessageCircle size={16} /> {ui.family.whatsapp}
-                </button>
-                <button onClick={() => handleTelegram(challenge.id)} className="flex items-center gap-2 rounded-xl bg-cyan px-4 py-2.5 text-sm font-bold text-white">
+                </a>
+                <a href={telegramHref(challenge.id)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-xl bg-cyan px-4 py-2.5 text-sm font-bold text-white">
                   <Send size={16} /> {ui.family.telegram}
-                </button>
+                </a>
+                {canShare && (
+                  <button onClick={() => handleShare(challenge.id)} aria-label={ui.family.share} className="flex items-center gap-2 rounded-xl border-2 border-line px-3 py-2 text-sm font-bold">
+                    <Share2 size={16} /> {ui.family.share}
+                  </button>
+                )}
                 <button onClick={() => handleCopy(challenge.id)} aria-label={ui.family.copy} className="rounded-xl border-2 border-line px-3 py-2">
                   <Copy size={16} />
                 </button>

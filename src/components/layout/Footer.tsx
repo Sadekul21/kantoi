@@ -14,6 +14,7 @@ export default function Footer({ locale }: { locale: Locale }) {
       title: ui.footer.games,
       links: [
         { href: `${base}/math`, label: ui.nav.math },
+        { href: `${base}/tech`, label: ui.nav.tech },
         { href: `${base}/play/ai-bohong`, label: ui.home.aiTitle },
         { href: `${base}/play/scam-hunter`, label: ui.home.scamTitle },
         { href: `${base}/play/fakta-auta`, label: ui.home.faktaTitle },
