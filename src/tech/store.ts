@@ -8,7 +8,8 @@ import { getMission, tierPoints, tierXp } from "./index";
 // Finishing a mission also marks "tech:<id>" in the shared game progress,
 // so it syncs to the account and shows on the dashboard.
 
-export type TechProgress = { done: Record<string, { stars: number; at: number }>; xp: number };
+export type Agent = { name: string; suit: number; gear: number };
+export type TechProgress = { done: Record<string, { stars: number; at: number }>; xp: number; agent?: Agent };
 
 const KEY = "kantoi-tech";
 const EVENT = "kantoi-tech-change";
@@ -32,6 +33,7 @@ export function saveMission(id: string, stars: number): number {
   const firstTime = !old;
   const gained = firstTime ? tierXp[mission.tier] : 0;
   const next: TechProgress = {
+    ...progress,
     xp: progress.xp + gained,
     done: { ...progress.done, [id]: { stars: Math.max(stars, old?.stars ?? 0), at: Date.now() } },
   };
@@ -43,6 +45,15 @@ export function saveMission(id: string, stars: number): number {
   }
   if (firstTime) recordResult(`tech:${id}`, true, tierPoints[mission.tier]);
   return gained;
+}
+
+export function saveAgent(agent: Agent) {
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify({ ...load(), agent }));
+    window.dispatchEvent(new Event(EVENT));
+  } catch {
+    // ignore
+  }
 }
 
 function subscribe(callback: () => void) {

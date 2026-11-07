@@ -8,6 +8,7 @@ import { cheers, oops } from "@/math/ui";
 import { words, type ChoiceTask, type FillTask, type InputTask, type OrderTask, type SortTask, type SpotTask, type Task } from "@/tech";
 import { getTechUI } from "@/tech/ui";
 import { checkBoss } from "@/tech/check";
+import { BitsPuzzle, CipherPuzzle, GatesPuzzle, QueryPuzzle, RobotPuzzle, SearchPuzzle, SwapPuzzle } from "./Labs";
 
 type Props<T> = { locale: Locale; task: T; onSolved: (mistakes: number) => void };
 
@@ -39,7 +40,7 @@ export function Feedback({ locale, ok, children }: { locale: Locale; ok: boolean
   );
 }
 
-function ContinueButton({ locale, onClick }: { locale: Locale; onClick: () => void }) {
+export function ContinueButton({ locale, onClick }: { locale: Locale; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} autoFocus className="flex items-center justify-center gap-2 rounded-2xl bg-teal px-6 py-3.5 text-lg font-extrabold text-white hover:brightness-110">
       {getTechUI(locale).nextBtn} <ArrowRight size={20} />
@@ -47,7 +48,7 @@ function ContinueButton({ locale, onClick }: { locale: Locale; onClick: () => vo
   );
 }
 
-function CheckButton({ label, disabled, onClick }: { label: string; disabled?: boolean; onClick: () => void }) {
+export function CheckButton({ label, disabled, onClick }: { label: string; disabled?: boolean; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} className="rounded-2xl bg-orange px-6 py-3.5 text-lg font-extrabold text-white shadow-[0_4px_0_#C2410C] hover:brightness-105 disabled:opacity-50">
       {label}
@@ -519,5 +520,19 @@ export function TaskView({ locale, task, onSolved }: Props<Task>) {
       return <ChoicePuzzle locale={locale} task={task} onSolved={onSolved} />;
     case "input":
       return <InputPuzzle locale={locale} task={task} onSolved={onSolved} />;
+    case "robot":
+      return <RobotPuzzle locale={locale} task={task} onSolved={onSolved} />;
+    case "bits":
+      return <BitsPuzzle locale={locale} task={task} onSolved={onSolved} />;
+    case "gates":
+      return <GatesPuzzle locale={locale} task={task} onSolved={onSolved} />;
+    case "swap":
+      return <SwapPuzzle locale={locale} task={task} onSolved={onSolved} />;
+    case "search":
+      return <SearchPuzzle locale={locale} task={task} onSolved={onSolved} />;
+    case "cipher":
+      return <CipherPuzzle locale={locale} task={task} onSolved={onSolved} />;
+    case "query":
+      return <QueryPuzzle locale={locale} task={task} onSolved={onSolved} />;
   }
 }

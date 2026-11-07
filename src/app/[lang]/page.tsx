@@ -253,7 +253,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               <h3 className="font-display text-2xl font-extrabold">
                 {tech.heroTitle} <span className="text-[#FF8A4C]">{tech.heroTitle2}</span>
               </h3>
-              <p className="mt-1 text-[15px] text-[#C8E6EA]">🛡️ Cyber Fort · 📊 Data Port · 🌱 → 🔧 → 🚀</p>
+              <p className="mt-1 text-[15px] text-[#C8E6EA]">💻 Code Core · 🛡️ Cyber Fort · 📊 Data Port · 🌱 → 🔧 → 🚀</p>
             </div>
             <span className="rounded-xl bg-orange px-5 py-3 font-extrabold text-white shadow-[0_4px_0_#C2410C] transition group-hover:translate-x-1">{tech.enter} →</span>
           </Link>

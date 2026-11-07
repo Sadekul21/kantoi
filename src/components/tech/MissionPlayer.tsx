@@ -85,10 +85,11 @@ export default function MissionPlayer({ locale, missionId }: { locale: Locale; m
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boss]);
 
+  const wide = stage.type === "task" && ["robot", "query"].includes(mission.tasks[stage.index].kind);
   const panel = dark ? "bg-[#0B1F24] text-[#E2E8F0]" : "bg-white text-ink border border-line";
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-16 pt-6">
+    <div className={`mx-auto px-4 pb-16 pt-6 ${wide ? "max-w-5xl" : "max-w-3xl"}`}>
       {/* Ticket header */}
       <div className={`mb-4 flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 ${dark ? "bg-[#0B1F24] text-white" : "bg-teal text-white"}`}>
         <Link href={mapHref} className="rounded-lg bg-white/10 px-2.5 py-1 text-sm font-bold hover:bg-white/20">

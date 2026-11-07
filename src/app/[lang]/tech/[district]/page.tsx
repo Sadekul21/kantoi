@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import DistrictMap from "@/components/tech/DistrictMap";
+import { districtStyle } from "@/tech/theme";
 import { isLocale, tr } from "@/i18n/config";
 import { districts, getDistrict, type Tier } from "@/tech";
 import { getTechUI } from "@/tech/ui";
@@ -31,15 +32,23 @@ export default async function DistrictPage({ params, searchParams }: PageProps<"
       <Link href={`/${lang}/tech`} className="mb-4 inline-block text-sm font-bold text-cyan hover:underline">
         ← {ui.backToCity}
       </Link>
-      <div className={`mb-6 rounded-[24px] p-6 ${district.theme === "cyber" ? "bg-[#0B1F24] text-white" : "bg-cyan-soft"}`}>
+      <div className={`mb-6 rounded-[24px] p-6 ${districtStyle[district.id].card}`}>
         <span className="text-5xl" aria-hidden="true">
           {district.emoji}
         </span>
         <h1 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">{tr(district.name, lang)}</h1>
         <p className="mt-1 text-[15px] leading-relaxed opacity-90">{tr(district.tagline, lang)}</p>
-        <p className="mt-3 text-sm font-bold opacity-80">
-          👤 {district.boss.name} · {tr(district.boss.role, lang)}
-        </p>
+        <div className="mt-4 flex items-start gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-2xl shadow" aria-hidden="true">
+            {district.id === "code" ? "👩🏽‍💻" : district.id === "cyber" ? "👮🏻‍♀️" : "👨🏾‍💼"}
+          </span>
+          <div className="relative rounded-2xl rounded-tl-none bg-white px-4 py-2.5 text-ink shadow">
+            <p className="text-xs font-extrabold text-cyan">
+              {district.boss.name} · {tr(district.boss.role, lang)}
+            </p>
+            <p className="text-sm font-semibold">{tr(district.welcome, lang)}</p>
+          </div>
+        </div>
       </div>
       <DistrictMap key={startTier} locale={lang} districtId={district.id} startTier={startTier} />
     </div>
