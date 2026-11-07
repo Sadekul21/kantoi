@@ -52,7 +52,7 @@ export const badges: Badge[] = [
     id: "fact-finder",
     icon: "news",
     title: { en: "Fact finder", ms: "Pencari fakta", zh: "真相搜寻者" },
-    description: { en: "Finish every Fakta atau Auta? post", ms: "Tamatkan semua hantaran Fakta atau Auta?", zh: "完成所有 Fakta atau Auta? 帖子" },
+    description: { en: "Finish every Fact or Fake? post", ms: "Tamatkan semua hantaran Fakta atau Auta?", zh: "完成所有“真还是假？”帖子" },
     earned: (p) => finishedAll(p, "fakta", faktaPosts.map((l) => l.id)),
   },
   {

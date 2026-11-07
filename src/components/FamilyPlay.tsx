@@ -83,6 +83,7 @@ export default function FamilyPlay({ locale, id }: { locale: Locale; id: string 
         <p className="text-lg">
           <b>{challenge.ownerName}</b> {ui.family.playIntro}
         </p>
+        <p className="max-w-sm rounded-2xl bg-berry-soft px-4 py-3 text-[15px] font-semibold text-[#831843]">{ui.family.playHow}</p>
         <label className="flex w-full max-w-sm flex-col gap-2 text-left">
           <span className="text-sm font-semibold text-body">{ui.family.yourName}</span>
           <input

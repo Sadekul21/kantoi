@@ -2,15 +2,15 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { getCollections } from "@/lib/collections";
-import { getGemini, GEMINI_MODEL, languageNames } from "@/lib/gemini";
+import { askGemini, getGemini, languageNames } from "@/lib/gemini";
 import { isRateLimited } from "@/lib/rateLimit";
 import { POINTS } from "@/lib/scoring";
-import { scenarios } from "@/data/scenarios";
+import { scenarioIds, scenarios } from "@/data/scenarios";
 import { todayKey } from "@/data/quick";
 
 const bodySchema = z.object({
   locale: z.enum(["en", "ms", "zh"]),
-  scenario: z.enum(["police", "job", "crypto", "family"]),
+  scenario: z.enum(scenarioIds),
   mode: z.enum(["chat", "judge"]),
   messages: z
     .array(z.object({ from: z.enum(["scammer", "player"]), text: z.string().max(500) }))
@@ -105,15 +105,11 @@ export async function POST(request: Request) {
         })),
       ];
 
-      const response = await ai.models.generateContent({
-        model: GEMINI_MODEL,
-        contents,
-        config: {
-          systemInstruction: chatInstructions(brief, language),
-          responseMimeType: "application/json",
-          responseJsonSchema: chatJson,
-          temperature: 0.9,
-        },
+      const response = await askGemini(ai, {
+        contents: contents,
+        systemInstruction: chatInstructions(brief, language),
+        jsonSchema: chatJson,
+        temperature: 0.9,
       });
       const result = chatSchema.parse(JSON.parse(response.text ?? "{}"));
       return NextResponse.json(result);
@@ -121,16 +117,12 @@ export async function POST(request: Request) {
 
     // mode === "judge"
     const transcript = messages.map((message) => `${message.from === "scammer" ? "SCAMMER" : "PLAYER"}: ${message.text}`).join("\n");
-    const response = await ai.models.generateContent({
-      model: GEMINI_MODEL,
-      contents: [{ role: "user", parts: [{ text: `Chat transcript:\n"""\n${transcript}\n"""` }] }],
-      config: {
+    const response = await askGemini(ai, {
+        contents: [{ role: "user", parts: [{ text: `Chat transcript:\n"""\n${transcript}\n"""` }] }],
         systemInstruction: judgeInstructions(language),
-        responseMimeType: "application/json",
-        responseJsonSchema: judgeJson,
+        jsonSchema: judgeJson,
         temperature: 0.2,
-      },
-    });
+      });
     const result = judgeSchema.parse(JSON.parse(response.text ?? "{}"));
 
     // A win needs at least 3 replies from the player, so nobody wins by saying nothing.

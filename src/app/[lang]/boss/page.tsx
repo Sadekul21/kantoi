@@ -5,10 +5,13 @@ import { PhoneIcon } from "@/components/brand/CaseIcons";
 import BossChat from "@/components/BossChat";
 import { isLocale } from "@/i18n/config";
 import { getUI } from "@/i18n/ui";
+import { scenarioIds } from "@/data/scenarios";
 
 // Boss level of Scam Hunter: chat live with an AI scammer and try not to get fooled.
-export default async function BossPage({ params }: PageProps<"/[lang]/boss">) {
+export default async function BossPage({ params, searchParams }: PageProps<"/[lang]/boss">) {
   const { lang } = await params;
+  const { scenario } = await searchParams;
+  const suggested = scenarioIds.find((id) => id === scenario);
   if (!isLocale(lang)) notFound();
   const ui = getUI(lang);
 
@@ -25,7 +28,7 @@ export default async function BossPage({ params }: PageProps<"/[lang]/boss">) {
         <PhoneIcon size={52} />
         <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{ui.chat.title}</h1>
       </div>
-      <BossChat locale={lang} />
+      <BossChat locale={lang} suggested={suggested} />
     </div>
   );
 }

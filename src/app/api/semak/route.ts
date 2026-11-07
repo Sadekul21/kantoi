@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getGemini, GEMINI_MODEL, languageNames } from "@/lib/gemini";
+import { askGemini, getGemini, languageNames } from "@/lib/gemini";
 import { isRateLimited } from "@/lib/rateLimit";
 
 const bodySchema = z
@@ -81,16 +81,12 @@ export async function POST(request: Request) {
   }
 
   try {
-    const response = await ai.models.generateContent({
-      model: GEMINI_MODEL,
-      contents: [{ role: "user", parts }],
-      config: {
+    const response = await askGemini(ai, {
+        contents: [{ role: "user", parts }],
         systemInstruction: buildInstructions(locale),
-        responseMimeType: "application/json",
-        responseJsonSchema: jsonSchema,
+        jsonSchema: jsonSchema,
         temperature: 0.2,
-      },
-    });
+      });
 
     const result = resultSchema.parse(JSON.parse(response.text ?? "{}"));
     return NextResponse.json(result);

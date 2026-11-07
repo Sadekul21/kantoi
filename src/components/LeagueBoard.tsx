@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import { Trophy } from "lucide-react";
 import { toast } from "sonner";
 import SignInPrompt from "@/components/SignInPrompt";
-import { campuses } from "@/data/campuses";
+import Link from "next/link";
+import CampusPicker from "@/components/CampusPicker";
+import { POINTS } from "@/lib/scoring";
+import { MASTER_POINTS, MATH_POINTS } from "@/math";
 import type { Locale } from "@/i18n/config";
 import { getUI } from "@/i18n/ui";
 import { authClient } from "@/lib/auth-client";
@@ -63,6 +66,16 @@ export default function LeagueBoard({ locale }: { locale: Locale }) {
   }
 
   const rows = tab === "campuses" ? data?.campuses ?? [] : data?.players ?? [];
+  const base = `/${locale}`;
+  const ways = [
+    { emoji: "🧮", label: ui.league.mathTest, points: MATH_POINTS, unit: ui.league.perTest, href: `${base}/math` },
+    { emoji: "🏆", label: ui.league.mathMaster, points: MASTER_POINTS, unit: ui.league.perMaster, href: `${base}/math` },
+    { emoji: "🤖", label: ui.home.aiTitle, points: POINTS.ai, unit: ui.league.perLevel, href: `${base}/play/ai-bohong` },
+    { emoji: "📱", label: ui.home.scamTitle, points: POINTS.scam, unit: ui.league.perLevel, href: `${base}/play/scam-hunter` },
+    { emoji: "📰", label: ui.home.faktaTitle, points: POINTS.fakta, unit: ui.league.perLevel, href: `${base}/play/fakta-auta` },
+    { emoji: "📅", label: ui.home.dailyTitle, points: POINTS.daily, unit: ui.league.perDay, href: `${base}/daily` },
+    { emoji: "😈", label: ui.chat.title, points: POINTS.boss, unit: ui.league.perWin, href: `${base}/boss` },
+  ];
 
   return (
     <div className="flex flex-col gap-5">
@@ -81,22 +94,7 @@ export default function LeagueBoard({ locale }: { locale: Locale }) {
             </p>
           </div>
           <form onSubmit={handleSaveCampus} className="flex flex-col gap-2 sm:flex-row">
-            <label htmlFor="campus" className="sr-only">
-              {ui.league.pickCampus}
-            </label>
-            <select
-              id="campus"
-              value={campus}
-              onChange={(event) => setCampus(event.target.value)}
-              className="min-w-0 flex-1 rounded-xl border-0 bg-white px-4 py-3 text-ink"
-            >
-              <option value="">{ui.league.pickCampus}</option>
-              {campuses.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
+            <CampusPicker locale={locale} value={campus} onChange={setCampus} />
             <button disabled={saving || !campus} className="rounded-xl bg-sun px-6 py-3 font-extrabold text-ink disabled:opacity-60">
               {ui.league.save}
             </button>
@@ -104,7 +102,27 @@ export default function LeagueBoard({ locale }: { locale: Locale }) {
         </div>
       )}
 
-      <div role="tablist" aria-label="Leaderboard" className="flex rounded-xl bg-white p-1">
+      <section className="rounded-3xl border border-line bg-white p-5">
+        <h2 className="font-display text-lg font-extrabold">{ui.league.earnTitle}</h2>
+        <p className="mb-3 text-sm text-body">{ui.league.earnText}</p>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {ways.map((way) => (
+            <li key={way.label}>
+              <Link href={way.href} className="flex items-center gap-3 rounded-2xl bg-page px-3 py-2.5 transition hover:bg-cyan-soft">
+                <span className="text-2xl" aria-hidden="true">
+                  {way.emoji}
+                </span>
+                <span className="min-w-0 flex-1 text-sm font-bold">{way.label}</span>
+                <span className="shrink-0 text-right text-sm">
+                  <b className="font-display text-base text-orange-dark">+{way.points}</b> <span className="text-xs text-muted">{way.unit}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div role="tablist" aria-label={ui.league.title} className="flex rounded-xl bg-white p-1">
         {(["campuses", "players"] as const).map((item) => (
           <button
             key={item}

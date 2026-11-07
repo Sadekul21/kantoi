@@ -20,7 +20,7 @@ const GAME_SECONDS = 300;
 const MAX_PLAYER_TURNS = 6;
 
 // Boss level: a live chat with a Gemini-powered pretend scammer.
-export default function BossChat({ locale }: { locale: Locale }) {
+export default function BossChat({ locale, suggested }: { locale: Locale; suggested?: ScenarioId }) {
   const ui = getUI(locale);
   const [scenario, setScenario] = useState<ScenarioId | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -142,12 +142,15 @@ export default function BossChat({ locale }: { locale: Locale }) {
         <p className="rounded-2xl bg-orange-soft px-4 py-3 text-sm font-semibold text-[#9A3412]">⚠️ {ui.chat.noReal}</p>
         <h2 className="font-display text-xl font-extrabold">{ui.chat.pickScenario}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          {scenarios.map((item) => (
+          {[...scenarios].sort((x, y) => Number(y.id === suggested) - Number(x.id === suggested)).map((item) => (
             <button
               key={item.id}
               onClick={() => handleStart(item.id)}
-              className="flex flex-col gap-1 rounded-2xl border border-line bg-white p-5 text-left transition hover:-translate-y-0.5 hover:border-orange-dark hover:shadow-lg"
+              className={`flex flex-col gap-1 rounded-2xl border bg-white p-5 text-left transition hover:-translate-y-0.5 hover:border-orange-dark hover:shadow-lg ${
+                item.id === suggested ? "border-2 border-orange-dark sm:col-span-2" : "border-line"
+              }`}
             >
+              {item.id === suggested && <span className="self-start rounded-md bg-orange px-2 py-0.5 text-xs font-extrabold text-white">★</span>}
               <span className="font-extrabold">{tr(item.title, locale)}</span>
               <span className="text-sm text-body">{tr(item.description, locale)}</span>
             </button>

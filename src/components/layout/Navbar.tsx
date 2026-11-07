@@ -1,19 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Menu, X, LogOut, Trophy } from "lucide-react";
 import Logo from "@/components/brand/Logo";
 import { authClient } from "@/lib/auth-client";
+import { setSignedIn, syncAccount } from "@/lib/accountSync";
 import { locales, localeLabels, type Locale } from "@/i18n/config";
 import { getUI } from "@/i18n/ui";
 
 export default function Navbar({ locale }: { locale: Locale }) {
   const ui = getUI(locale);
   const pathname = usePathname();
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const { data: session } = authClient.useSession();
+  const userId = session?.user.id;
+
+  // On sign-in (and once per browser session), merge guest progress into the account.
+  useEffect(() => {
+    setSignedIn(Boolean(userId));
+    if (!userId) return;
+    const flag = `kantoi-synced-${userId}`;
+    if (window.sessionStorage.getItem(flag)) return;
+    syncAccount().then((ok) => {
+      if (ok) window.sessionStorage.setItem(flag, "1");
+    });
+  }, [userId]);
 
   // Same page, different language: swap the first part of the URL.
   function pathFor(newLocale: Locale) {
@@ -32,11 +46,11 @@ export default function Navbar({ locale }: { locale: Locale }) {
   }
 
   const links = [
-    { href: `/${locale}#cases`, label: ui.nav.games },
+    { href: `/${locale}/math`, label: ui.nav.math },
+    { href: `/${locale}/scams`, label: ui.nav.scams },
     { href: `/${locale}/semak`, label: ui.nav.semak },
     { href: `/${locale}/league`, label: ui.nav.league },
     { href: `/${locale}/family`, label: ui.nav.family },
-    { href: `/${locale}/info/teachers`, label: ui.nav.teachers },
   ];
 
   const languageSwitcher = (
@@ -45,10 +59,18 @@ export default function Navbar({ locale }: { locale: Locale }) {
         <Link
           key={item}
           href={pathFor(item)}
-          className={`rounded-full px-3 py-1.5 text-[13px] font-bold transition ${
+          className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-bold transition ${
             item === locale ? "bg-white text-teal" : "text-cyan-soft hover:text-white"
           }`}
-          onClick={() => setMenuOpen(false)}
+          onClick={(event) => {
+            setMenuOpen(false);
+            // Keep the query (?level=…) and #section when switching language.
+            const extra = window.location.search + window.location.hash;
+            if (extra) {
+              event.preventDefault();
+              router.push(pathFor(item) + extra);
+            }
+          }}
         >
           {localeLabels[item]}
         </Link>
@@ -59,7 +81,7 @@ export default function Navbar({ locale }: { locale: Locale }) {
   const authButton = session ? (
     <div className="flex items-center gap-2">
       <Link
-        href={`/${locale}/progress`}
+        href={`/${locale}/dashboard`}
         className="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2.5 text-sm font-semibold text-white hover:bg-white/15"
         onClick={() => setMenuOpen(false)}
       >
@@ -90,7 +112,7 @@ export default function Navbar({ locale }: { locale: Locale }) {
           <Logo onDark size={42} />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-7 text-[15px] font-semibold lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-5 whitespace-nowrap text-[15px] font-semibold xl:flex">
           {links.map((link) => (
             <Link key={link.href} href={link.href} className="text-cyan-soft transition hover:text-white">
               {link.label}
@@ -98,13 +120,13 @@ export default function Navbar({ locale }: { locale: Locale }) {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-3 xl:flex">
           {languageSwitcher}
           {authButton}
         </div>
 
         <button
-          className="rounded-xl bg-white/10 p-2.5 lg:hidden"
+          className="rounded-xl bg-white/10 p-2.5 xl:hidden"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label={ui.nav.menu}
           aria-expanded={menuOpen}
@@ -114,7 +136,7 @@ export default function Navbar({ locale }: { locale: Locale }) {
       </div>
 
       {menuOpen && (
-        <div className="border-t border-white/10 px-5 pb-5 lg:hidden">
+        <div className="border-t border-white/10 px-5 pb-5 xl:hidden">
           <nav aria-label="Mobile" className="flex flex-col py-2">
             {links.map((link) => (
               <Link

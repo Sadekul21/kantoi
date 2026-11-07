@@ -142,7 +142,7 @@ export default function SemakChecker({ locale }: { locale: Locale }) {
                 <button
                   type="button"
                   onClick={handleRemoveFile}
-                  aria-label="Remove"
+                  aria-label={ui.common.remove}
                   className="absolute -right-2 -top-2 rounded-full bg-ink p-1.5 text-white"
                 >
                   <X size={16} />

@@ -13,6 +13,7 @@ export default function Footer({ locale }: { locale: Locale }) {
     {
       title: ui.footer.games,
       links: [
+        { href: `${base}/math`, label: ui.nav.math },
         { href: `${base}/play/ai-bohong`, label: ui.home.aiTitle },
         { href: `${base}/play/scam-hunter`, label: ui.home.scamTitle },
         { href: `${base}/play/fakta-auta`, label: ui.home.faktaTitle },
@@ -23,6 +24,8 @@ export default function Footer({ locale }: { locale: Locale }) {
       title: ui.footer.tools,
       links: [
         { href: `${base}/semak`, label: ui.home.semakTitle },
+        { href: `${base}/scams`, label: ui.nav.scams },
+        { href: `${base}/dashboard`, label: ui.nav.dashboard },
         { href: `${base}/league`, label: ui.nav.league },
         { href: `${base}/family`, label: ui.nav.family },
         { href: `${base}/info/teachers`, label: ui.nav.teachers },

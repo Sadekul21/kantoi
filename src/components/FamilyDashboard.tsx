@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Copy, Loader2, MessageCircle, Plus } from "lucide-react";
+import { Copy, Loader2, MessageCircle, Plus, Send } from "lucide-react";
 import { toast } from "sonner";
 import SignInPrompt from "@/components/SignInPrompt";
 import type { Locale } from "@/i18n/config";
@@ -62,10 +62,19 @@ export default function FamilyDashboard({ locale }: { locale: Locale }) {
     toast.success(ui.common.copied);
   }
 
+  // The link goes on its own line so chat apps turn it into a tappable link.
   function handleWhatsApp(id: string) {
-    const text = `${ui.family.shareText} ${shareLink(id)}`;
+    const text = `${ui.family.shareText}\n${shareLink(id)}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   }
+
+  function handleTelegram(id: string) {
+    const url = `https://t.me/share/url?url=${encodeURIComponent(shareLink(id))}&text=${encodeURIComponent(ui.family.shareText)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  // Links from localhost only work on this computer (phones can't open them).
+  const onLocalhost = typeof window !== "undefined" && ["localhost", "127.0.0.1"].includes(window.location.hostname);
 
   if (isPending) return <div className="h-64 animate-pulse rounded-3xl bg-white" />;
   if (!session) return <SignInPrompt message={ui.family.signInPrompt} buttonLabel={ui.nav.signIn} />;
@@ -81,6 +90,8 @@ export default function FamilyDashboard({ locale }: { locale: Locale }) {
         {ui.family.create}
       </button>
 
+      {onLocalhost && <p className="rounded-2xl bg-sun/40 px-4 py-3 text-sm font-semibold">ℹ️ {ui.family.localNote}</p>}
+
       <h2 className="font-display text-xl font-extrabold">{ui.family.yourChallenges}</h2>
 
       {challenges === null ? (
@@ -92,9 +103,12 @@ export default function FamilyDashboard({ locale }: { locale: Locale }) {
           <div key={challenge.id} className="flex flex-col gap-4 rounded-3xl border border-line bg-white p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <code className="rounded-lg bg-page px-3 py-1.5 text-sm font-bold">{challenge.id}</code>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button onClick={() => handleWhatsApp(challenge.id)} className="flex items-center gap-2 rounded-xl bg-leaf px-4 py-2.5 text-sm font-bold text-white">
                   <MessageCircle size={16} /> {ui.family.whatsapp}
+                </button>
+                <button onClick={() => handleTelegram(challenge.id)} className="flex items-center gap-2 rounded-xl bg-cyan px-4 py-2.5 text-sm font-bold text-white">
+                  <Send size={16} /> {ui.family.telegram}
                 </button>
                 <button onClick={() => handleCopy(challenge.id)} aria-label={ui.family.copy} className="rounded-xl border-2 border-line px-3 py-2">
                   <Copy size={16} />

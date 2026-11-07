@@ -1,4 +1,5 @@
-import { getDb } from "./mongodb";
+import { getDb, hasMongo } from "./mongodb";
+import type { MathProgress } from "@/math/merge";
 
 // The app's own MongoDB collections (Better Auth keeps its own "user" and "session").
 
@@ -28,13 +29,23 @@ export type FamilyDoc = {
   createdAt: Date;
 };
 
+// A signed-in player's saved learning progress (merged from their browsers).
+export type ProgressDoc = {
+  _id: string; // the Better Auth user id
+  math: MathProgress;
+  completed: string[]; // finished game levels, e.g. "scam:job"
+  updatedAt: Date;
+};
+
 let indexesReady: Promise<unknown> | null = null;
 
 export async function getCollections() {
+    if (!hasMongo) throw new Error("MONGODB_URI is not set");
   const db = getDb();
   const players = db.collection<PlayerDoc>("players");
   const scores = db.collection<ScoreDoc>("scores");
   const families = db.collection<FamilyDoc>("families");
+  const progress = db.collection<ProgressDoc>("progress");
 
   // Create indexes once per server start.
   // The unique index stops the same level being counted twice for one player.
@@ -50,7 +61,7 @@ export async function getCollections() {
   }
   await indexesReady;
 
-  return { players, scores, families };
+  return { players, scores, families, progress };
 }
 
 // Monday 00:00 Malaysia time (UTC+8) of the current week.

@@ -126,3 +126,15 @@ const noSubscribe = () => () => {};
 export function useToday(): string | null {
   return useSyncExternalStore(noSubscribe, todayKey, () => null);
 }
+
+// After signing in, add game levels finished on another device (or as a guest).
+export function mergeCompleted(levelKeys: string[], pointsFor: (levelKey: string) => number) {
+  const progress = loadProgress();
+  const fresh = levelKeys.filter((key) => !progress.completed.includes(key));
+  if (fresh.length === 0) return;
+  saveProgress({
+    ...progress,
+    completed: [...progress.completed, ...fresh],
+    points: progress.points + fresh.reduce((sum, key) => sum + pointsFor(key), 0),
+  });
+}

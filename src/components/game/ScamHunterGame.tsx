@@ -6,11 +6,12 @@ import { motion } from "framer-motion";
 import { CheckCircle2, Flag, XCircle } from "lucide-react";
 import GameShell from "./GameShell";
 import CaseComplete from "./CaseComplete";
+import LevelPicker from "./LevelPicker";
 import { actionLabels, scamLevels, type ScamAction } from "@/data/scamHunter";
 import { tr, type Locale } from "@/i18n/config";
 import { getUI } from "@/i18n/ui";
 import { POINTS } from "@/lib/scoring";
-import { recordResult, syncResult } from "@/lib/progress";
+import { recordResult, syncResult, useProgress } from "@/lib/progress";
 import { showSyncToast } from "@/lib/syncToast";
 import { celebrate } from "@/lib/celebrate";
 
@@ -23,6 +24,8 @@ export default function ScamHunterGame({ locale }: { locale: Locale }) {
   const [action, setAction] = useState<ScamAction | null>(null);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [started, setStarted] = useState(false);
+  const progress = useProgress();
 
   const level = scamLevels[index];
 
@@ -82,6 +85,31 @@ export default function ScamHunterGame({ locale }: { locale: Locale }) {
       {ui.scamGame.bossCta} →
     </Link>
   );
+
+  // Scam Hunter level ids match the Scam Library, except these two.
+  const libraryIds: Record<string, string> = { police: "macau", crypto: "investment" };
+
+  if (!started) {
+    return (
+      <LevelPicker
+        locale={locale}
+        title={ui.scamGame.title}
+        backHref={`/${locale}#cases`}
+        bossHref={`/${locale}/boss`}
+        items={scamLevels.map((item) => ({
+          id: item.id,
+          label: tr(item.type, locale),
+          note: `${item.app} · ${tr(item.sender, locale)}`,
+          done: Boolean(progress?.completed.includes(`scam:${item.id}`)),
+          libraryId: libraryIds[item.id] ?? item.id,
+        }))}
+        onPick={(picked) => {
+          setIndex(picked);
+          setStarted(true);
+        }}
+      />
+    );
+  }
 
   return (
     <GameShell

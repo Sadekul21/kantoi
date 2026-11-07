@@ -9,32 +9,42 @@ import DailyCard from "@/components/home/DailyCard";
 import LeaguePreview from "@/components/home/LeaguePreview";
 import { isLocale } from "@/i18n/config";
 import { getUI } from "@/i18n/ui";
+import { getMathUI } from "@/math/ui";
+import { getScamUI } from "@/data/scamLibraryUi";
 
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const ui = getUI(lang);
   const home = ui.home;
+  const math = getMathUI(lang);
+  const scamUi = getScamUI(lang);
   const lossValue = { en: "RM2.77 billion", ms: "RM2.77 bilion", zh: "RM27.7 亿" };
 
   const cases = [
     {
       number: "01",
-      href: `/${lang}/play/ai-bohong`,
+      href: `/${lang}/math`,
       icon: <RobotIcon />,
-      title: home.aiTitle,
-      sub: home.aiSub,
-      tags: home.aiTags,
-      desc: home.aiDesc,
+      title: math.labName,
+      sub: math.cardSub,
+      tags: math.cardTags,
+      desc: math.cardDesc,
       tagStyle: "bg-cyan-soft text-[#0B5566]",
       preview: (
         <div className="flex flex-col gap-2 text-sm">
-          <div className="rounded-xl border border-line bg-white px-3 py-2.5">1. &nbsp;1/2 + 1/3 = ?</div>
+          <div className="grid grid-cols-4 gap-1.5 text-center text-xs font-extrabold">
+            {math.stages.map((stage, index) => (
+              <span key={stage} className={index === 1 ? "rounded-lg bg-teal py-1.5 text-white" : "rounded-lg bg-white py-1.5 text-body"}>
+                {stage}
+              </span>
+            ))}
+          </div>
           <div className="flex justify-between rounded-xl border-[1.5px] border-orange-dark bg-[#FFF1EB] px-3 py-2.5">
-            <span>2. &nbsp;1+1 / 2+3 = 2/5</span>
+            <span>1/3 + 1/4 = 2/7 ?</span>
             <b className="text-[#C2410C]">KANTOI!</b>
           </div>
-          <div className="rounded-xl bg-leaf-soft px-3 py-2.5 font-bold text-[#166534]">✓ 3/6 + 2/6 = 5/6</div>
+          <div className="rounded-xl bg-leaf-soft px-3 py-2.5 font-bold text-[#166534]">✓ 4/12 + 3/12 = 7/12</div>
         </div>
       ),
     },
@@ -81,14 +91,12 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <HeroSink>
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-10 px-5 pb-20 pt-12 sm:pt-16">
             <div className="flex min-w-0 flex-[999_1_480px] flex-col gap-6">
-              <span className="self-start rounded-full border border-mint/35 bg-mint/10 px-4 py-2 text-xs font-bold uppercase tracking-wide text-[#99F6E4] sm:text-[13px]">
-                {home.badge}
-              </span>
-              <h1 className="font-display text-[44px] font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-[66px]">
+              <h1 className="font-display text-[38px] font-extrabold leading-[1.02] tracking-tight min-[400px]:text-[44px] sm:text-6xl lg:text-[66px]">
                 {home.title1}
                 <br />
                 <span className="text-[#FF8A4C]">{home.title2}</span>
               </h1>
+              <p className="font-display text-xl font-extrabold leading-snug text-mint sm:text-2xl">{home.tagline}</p>
               <p className="max-w-xl text-lg leading-relaxed text-[#C8E6EA]">{home.subtitle}</p>
               <div className="flex flex-wrap gap-3">
                 <Link
@@ -132,7 +140,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-leaf-soft text-leaf">✓</span>
                 {home.chipCaught}
               </div>
-              <div className="absolute bottom-6 right-4 -rotate-8 rounded-xl border-[3px] border-[#FF8A4C] px-3.5 py-1 font-logo text-3xl font-bold text-[#FF8A4C]">
+              <div className="absolute bottom-6 right-4 hidden -rotate-8 sm:block rounded-xl border-[3px] border-[#FF8A4C] px-3.5 py-1 font-logo text-3xl font-bold text-[#FF8A4C]">
                 KANTOI!
               </div>
             </div>
@@ -232,6 +240,23 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           ))}
         </div>
 
+        {/* Scam Library — the knowledge behind cases 02–04 */}
+        <Reveal>
+          <Link
+            href={`/${lang}/scams`}
+            className="group flex flex-wrap items-center gap-5 rounded-[26px] border-2 border-ink bg-sun p-5 transition hover:shadow-xl sm:p-6"
+          >
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white text-3xl" aria-hidden="true">
+              📚
+            </span>
+            <div className="min-w-[200px] flex-1">
+              <h3 className="font-display text-2xl font-extrabold">{scamUi.libraryLink}</h3>
+              <p className="text-[15px] font-semibold text-ink/80">{scamUi.homeBlurb}</p>
+            </div>
+            <span className="rounded-xl bg-ink px-5 py-3 font-extrabold text-white transition group-hover:translate-x-1">→</span>
+          </Link>
+        </Reveal>
+
         {/* CASE 04 — Semak Dulu */}
         <Reveal>
           <div className="flex flex-wrap items-center gap-10 rounded-[28px] bg-leaf-soft p-6 sm:p-9">
@@ -279,15 +304,13 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                     </div>
                   </div>
                   <div className="relative flex flex-1 flex-col gap-2 p-3.5 text-xs leading-relaxed">
-                    <p className="max-w-[90%] rounded-xl rounded-tl-sm bg-white p-2.5">
-                      Tahniah! Anda layak terima bantuan <mark className="rounded bg-orange-soft px-1 font-bold text-[#9A3412]">RM500</mark>.
-                    </p>
-                    <p className="max-w-[90%] rounded-xl rounded-tl-sm bg-white p-2.5">
-                      Klik <mark className="rounded bg-orange-soft px-1 font-bold text-[#9A3412]">bit.ly/bantuan-my</mark> dan log masuk bank anda.
-                    </p>
-                    <p className="max-w-[90%] rounded-xl rounded-tl-sm bg-white p-2.5">
-                      Tawaran tamat dalam <mark className="rounded bg-orange-soft px-1 font-bold text-[#9A3412]">24 jam</mark>!
-                    </p>
+                    {home.phoneMessages.map(([before, flagged, after]) => (
+                      <p key={flagged} className="max-w-[90%] rounded-xl rounded-tl-sm bg-white p-2.5">
+                        {before}
+                        <mark className="rounded bg-orange-soft px-1 font-bold text-[#9A3412]">{flagged}</mark>
+                        {after}
+                      </p>
+                    ))}
                     <div aria-hidden="true" className="scan-line absolute inset-x-0 h-[3px] bg-leaf shadow-[0_0_14px_#22C55E]" />
                   </div>
                 </div>
@@ -360,11 +383,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             <p className="text-body">{home.familyText}</p>
             <div className="flex flex-col gap-2">
               <div className="flex justify-between rounded-xl bg-white px-4 py-3">
-                <span className="font-semibold">Mak</span>
+                <span className="font-semibold">{ui.family.mom}</span>
                 <span className="font-bold text-[#166534]">{ui.family.safe} · 5/5</span>
               </div>
               <div className="flex justify-between rounded-xl bg-white px-4 py-3">
-                <span className="font-semibold">Ayah</span>
+                <span className="font-semibold">{ui.family.dad}</span>
                 <span className="font-bold text-[#9A3412]">{ui.family.practice} · 3/5</span>
               </div>
             </div>

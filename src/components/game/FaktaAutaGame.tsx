@@ -4,12 +4,13 @@ import { useState } from "react";
 import { CheckCircle2, ImageIcon, PlayCircle, Share2, XCircle } from "lucide-react";
 import GameShell from "./GameShell";
 import CaseComplete from "./CaseComplete";
+import LevelPicker from "./LevelPicker";
 import KantoiStamp from "./KantoiStamp";
 import { faktaPosts } from "@/data/faktaAuta";
 import { tr, type Locale } from "@/i18n/config";
 import { getUI } from "@/i18n/ui";
 import { POINTS } from "@/lib/scoring";
-import { recordResult, syncResult } from "@/lib/progress";
+import { recordResult, syncResult, useProgress } from "@/lib/progress";
 import { showSyncToast } from "@/lib/syncToast";
 import { celebrate } from "@/lib/celebrate";
 
@@ -20,6 +21,8 @@ export default function FaktaAutaGame({ locale }: { locale: Locale }) {
   const [choice, setChoice] = useState<"fakta" | "auta" | null>(null);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [started, setStarted] = useState(false);
+  const progress = useProgress();
 
   const post = faktaPosts[index];
   const answered = choice !== null;
@@ -52,6 +55,27 @@ export default function FaktaAutaGame({ locale }: { locale: Locale }) {
     setChoice(null);
     setScore(0);
     setFinished(false);
+  }
+
+  if (!started) {
+    const short = (text: string) => (text.length > 70 ? `${text.slice(0, 68)}…` : text);
+    return (
+      <LevelPicker
+        locale={locale}
+        title={ui.faktaGame.title}
+        backHref={`/${locale}#cases`}
+        items={faktaPosts.map((item) => ({
+          id: item.id,
+          label: short(tr(item.text, locale)),
+          note: tr(item.source, locale),
+          done: Boolean(progress?.completed.includes(`fakta:${item.id}`)),
+        }))}
+        onPick={(picked) => {
+          setIndex(picked);
+          setStarted(true);
+        }}
+      />
+    );
   }
 
   return (
@@ -93,7 +117,7 @@ export default function FaktaAutaGame({ locale }: { locale: Locale }) {
                 ✓ {ui.faktaGame.fakta}
               </button>
               <button onClick={() => handleChoose("auta")} className="rounded-2xl bg-berry py-4 text-lg font-extrabold text-white hover:brightness-110">
-                ✕ {ui.faktaGame.auta}
+                ✗ {ui.faktaGame.auta}
               </button>
             </div>
           ) : (

@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { getCollections, startOfWeek } from "@/lib/collections";
-import { isCampus } from "@/data/campuses";
+import { cleanCampus } from "@/data/campuses";
+import { isRateLimited } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
@@ -56,28 +57,28 @@ export async function GET() {
       me,
     });
   } catch (error) {
-    console.error("League failed:", error);
+        console.error("League failed:", error instanceof Error ? error.message : error);
     return NextResponse.json({ campuses: [], players: [], me: null, offline: true });
   }
 }
 
 const campusSchema = z.object({ campus: z.string().max(120) });
 
-// POST /api/league — a signed-in player chooses their university.
+// POST /api/league — a signed-in player chooses (or types) their school, college or university.
 export async function POST(request: Request) {
+  if (isRateLimited(request, 10)) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Please sign in" }, { status: 401 });
 
   const parsed = campusSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success || !isCampus(parsed.data.campus)) {
-    return NextResponse.json({ error: "Unknown campus" }, { status: 400 });
-  }
+  const campus = parsed.success ? cleanCampus(parsed.data.campus) : null;
+  if (!campus) return NextResponse.json({ error: "Please enter a valid school name" }, { status: 400 });
 
   try {
     const { players } = await getCollections();
     await players.updateOne(
       { _id: user.id },
-      { $set: { campus: parsed.data.campus, name: user.name }, $setOnInsert: { points: 0 } },
+      { $set: { campus, name: user.name }, $setOnInsert: { points: 0 } },
       { upsert: true },
     );
     return NextResponse.json({ ok: true });
