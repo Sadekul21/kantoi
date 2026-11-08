@@ -11,7 +11,7 @@ export default function HintSystem({ locale, hints, shown, onReveal }: { locale:
   return (
     <div className="flex flex-col gap-2">
       {hints.slice(0, shown).map((hint, i) => (
-        <p key={i} className="flex gap-2 rounded-xl border border-sun bg-[#FFFBEB] p-3 text-sm">
+        <p key={i} className="flex gap-2 whitespace-pre-line rounded-xl border border-sun bg-[#FFFBEB] p-3 text-sm">
           <Lightbulb size={16} className="mt-0.5 shrink-0 text-orange-dark" />
           <span>
             <b>{i + 1}.</b> {tr(hint, locale)}

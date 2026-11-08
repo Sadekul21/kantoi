@@ -7,6 +7,7 @@ import { isLocale } from "@/i18n/config";
 import { getTechUI } from "@/tech/ui";
 import Link from "next/link";
 import { getQuestUI } from "@/tech/quest/ui";
+import { getShieldUI, shieldPath } from "@/tech/shieldUi";
 import { questLevels } from "@/tech/quest/levels";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/tech">): Promise<Metadata> {
@@ -22,6 +23,7 @@ export default async function TechCityPage({ params }: PageProps<"/[lang]/tech">
   if (!isLocale(lang)) notFound();
   const ui = getTechUI(lang);
   const quest = getQuestUI(lang);
+  const shield = getShieldUI(lang);
 
   return (
     <>
@@ -36,9 +38,14 @@ export default async function TechCityPage({ params }: PageProps<"/[lang]/tech">
               <span className="text-[#FF8A4C]">{ui.heroTitle2}</span>
             </h1>
             <p className="max-w-2xl text-lg leading-relaxed text-[#C8E6EA]">{ui.heroText}</p>
-            <Link href={`/${lang}/tech/quest`} className="self-start rounded-2xl border-b-4 border-[#C2410C] bg-orange px-6 py-3.5 font-display text-lg font-extrabold text-white shadow-lg hover:brightness-105">
-              ⚔️ {quest.play}
-            </Link>
+            <div className="flex flex-wrap gap-3">
+              <Link href={`/${lang}/tech/quest`} className="rounded-2xl border-b-4 border-[#C2410C] bg-orange px-6 py-3.5 font-display text-lg font-extrabold text-white shadow-lg hover:brightness-105">
+                ⚔️ {quest.play}
+              </Link>
+              <Link href={`/${lang}/tech/shield`} className="rounded-2xl border-b-4 border-[#155E75] bg-gradient-to-b from-[#22D3EE] to-[#0891B2] px-6 py-3.5 font-display text-lg font-extrabold text-[#04121F] shadow-[0_0_20px_rgba(34,211,238,0.4)] hover:brightness-110">
+                🛡️ {shield.play}
+              </Link>
+            </div>
           </div>
           <div className="mx-auto flex-[1_1_220px] text-center">
             <Mascot size={230} mood="wow" className="float-y mx-auto h-auto w-[170px] sm:w-[220px]" />
@@ -47,19 +54,35 @@ export default async function TechCityPage({ params }: PageProps<"/[lang]/tech">
       </section>
 
       <div className="mx-auto max-w-6xl px-5 pb-16 pt-8">
-        <Link href={`/${lang}/tech/quest`} className="group mb-6 flex flex-wrap items-center gap-5 rounded-[24px] border-4 border-[#3B2A1A] bg-gradient-to-r from-[#2A1B10] via-[#4A3423] to-[#166534] p-5 text-white shadow-xl transition hover:-translate-y-1">
-          <span className="text-5xl" aria-hidden="true">
-            ⚔️
-          </span>
-          <div className="min-w-[220px] flex-1">
-            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FFD23F]">{quest.storyMode} · {questLevels.length} {quest.level}</p>
-            <p className="font-display text-2xl font-extrabold">
-              {quest.name}: <span className="text-[#FF8A4C]">{quest.tagline}</span>
-            </p>
-            <p className="mt-1 text-sm text-[#FDE68A]">{quest.story}</p>
-          </div>
-          <span className="rounded-2xl border-b-4 border-[#C2410C] bg-orange px-5 py-3 font-display font-extrabold transition group-hover:translate-x-1">{quest.play}</span>
-        </Link>
+        <div className="mb-6 grid gap-5 lg:grid-cols-2">
+          <Link href={`/${lang}/tech/quest`} className="group flex flex-wrap items-center gap-5 rounded-[24px] border-4 border-[#3B2A1A] bg-gradient-to-r from-[#2A1B10] via-[#4A3423] to-[#166534] p-5 text-white shadow-xl transition hover:-translate-y-1">
+            <span className="text-5xl" aria-hidden="true">
+              ⚔️
+            </span>
+            <div className="min-w-[200px] flex-1 basis-[calc(100%-5rem)]">
+              <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FFD23F]">{quest.storyMode} · {questLevels.length} {quest.level}</p>
+              <p className="font-display text-2xl font-extrabold">
+                {quest.name}: <span className="text-[#FF8A4C]">{quest.tagline}</span>
+              </p>
+              <p className="mt-1 text-sm text-[#FDE68A]">{quest.story}</p>
+            </div>
+            <span className="rounded-2xl border-b-4 border-[#C2410C] bg-orange ml-[4.25rem] px-5 py-3 font-display font-extrabold transition group-hover:translate-x-1">{quest.play}</span>
+          </Link>
+          <Link href={`/${lang}/tech/shield`} className="group relative flex flex-wrap items-center gap-5 overflow-hidden rounded-[24px] border-4 border-[#155E75] bg-gradient-to-r from-[#050B1A] via-[#0B1E3B] to-[#0E7490] p-5 text-white shadow-xl transition hover:-translate-y-1">
+            <span className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(34,211,238,0.07)_0_1px,transparent_1px_4px)]" aria-hidden="true" />
+            <span className="relative text-5xl" aria-hidden="true">
+              🛡️
+            </span>
+            <div className="relative min-w-[200px] flex-1 basis-[calc(100%-5rem)]">
+              <p className="font-mono text-xs font-extrabold uppercase tracking-[0.2em] text-[#67E8F9]">{shield.mode} · {shieldPath.length} {shield.missions}</p>
+              <p className="font-display text-2xl font-extrabold">
+                {shield.name}: <span className="text-[#22D3EE]">{shield.tagline}</span>
+              </p>
+              <p className="mt-1 text-sm text-[#A5F3FC]">{shield.story}</p>
+            </div>
+            <span className="relative rounded-2xl border-b-4 border-[#155E75] bg-gradient-to-b from-[#22D3EE] to-[#0891B2] ml-[4.25rem] px-5 py-3 font-display font-extrabold text-[#04121F] transition group-hover:translate-x-1">▶ {shield.play}</span>
+          </Link>
+        </div>
         <CityMap locale={lang} />
 
         <section className="mt-10 rounded-[24px] border border-line bg-white p-6">
