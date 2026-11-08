@@ -5,6 +5,8 @@ import { getCollections } from "@/lib/collections";
 import { isRateLimited } from "@/lib/rateLimit";
 import { checkBoss, getMission, passMark, tierPoints } from "@/tech";
 import { getLabMission, quizScore } from "@/tech/missions";
+import { runQuest } from "@/tech/quest/engine";
+import { getQuestLevel } from "@/tech/quest/levels";
 
 // POST /api/techcity/score — re-checks a mission's boss answers on the server
 // and gives League points to signed-in players (once per mission).
@@ -12,12 +14,20 @@ import { getLabMission, quizScore } from "@/tech/missions";
 const bodySchema = z.object({
   missionId: z.string().max(40),
   answers: z.array(z.string().max(60)).max(10),
+  code: z.string().max(6000).optional(),
 });
 
 export async function POST(request: Request) {
   if (isRateLimited(request, 30)) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+
+  // Code Quest levels: re-run the player's code on the server — the same deterministic engine.
+  const quest = getQuestLevel(parsed.data.missionId);
+  if (quest) {
+    const passed = Boolean(parsed.data.code) && runQuest(quest, parsed.data.code!).outcome === "win";
+    return save(passed ? 1 : 0, passed, quest.id, quest.points);
+  }
 
   // Game missions (code labs) are checked by their quiz; classic missions by their boss round.
   const lab = getLabMission(parsed.data.missionId);
@@ -26,12 +36,13 @@ export async function POST(request: Request) {
   if (!expected || parsed.data.answers.length !== expected) return NextResponse.json({ error: "Unknown mission" }, { status: 400 });
 
   const score = lab ? quizScore(lab, parsed.data.answers.map(Number)) : mission!.boss.filter((task, i) => checkBoss(task, parsed.data.answers[i])).length;
-  const passed = score >= passMark(expected);
+  return save(score, score >= passMark(expected), lab ? lab.id : mission!.id, lab ? lab.points : tierPoints[mission!.tier]);
+}
+
+async function save(score: number, passed: boolean, id: string, points: number) {
   const user = await getCurrentUser();
   if (!user || !passed) return NextResponse.json({ score, passed, saved: false });
 
-  const id = lab ? lab.id : mission!.id;
-  const points = lab ? lab.points : tierPoints[mission!.tier];
   try {
     const { players, scores } = await getCollections();
     const player = await players.findOne({ _id: user.id });

@@ -4,11 +4,19 @@ import { useRef, useState } from "react";
 import { CheckCircle2, Circle, XCircle } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { canConnect, linked, ping, type Cable, type Device, type NetState, type PingResult } from "@/tech/engine/network";
-import { getGamesUI } from "@/tech/gamesUi";
+import { getGamesUI, type NetCtx } from "@/tech/gamesUi";
 import type { NetworkGame as NetworkConfig } from "@/tech/missions";
 import FeedbackPanel from "./FeedbackPanel";
 
 const icon: Record<Device["kind"], string> = { pc: "🖥️", switch: "🔀", router: "📡", server: "🗄️" };
+
+// "192.168.1.1" + "255.255.255.0" → "192.168.1.0/24", for explaining the router's view of the LAN.
+function lanLabel(ip?: string, mask?: string) {
+  if (!ip || !mask) return "";
+  const a = ip.split(".").map(Number), m = mask.split(".").map(Number);
+  const bits = m.reduce((n, x) => n + x.toString(2).replace(/0/g, "").length, 0);
+  return `${a.map((x, i) => x & m[i]).join(".")}/${bits}`;
+}
 
 // Cable up the LAN, fix IP settings, and ping the server until every PC gets a reply.
 export default function NetworkGame({ locale, game, cleared, onCleared }: { locale: Locale; game: NetworkConfig; cleared: boolean; onCleared: (mistakes: number) => void }) {
@@ -51,13 +59,13 @@ export default function NetworkGame({ locale, game, cleared, onCleared }: { loca
     setNote({ tone: "good", title: ui.cableRemoved });
   }
 
-  function setField(field: "ip" | "mask" | "gateway", value: string) {
+  function setField(field: "ip" | "mask" | "gateway" | "dns", value: string) {
     if (!sel) return;
     change({ ...net, devices: net.devices.map((d) => (d.id === sel.id ? { ...d, [field]: value } : d)) });
   }
 
   function runPing() {
-    const r = ping(net, source, game.target);
+    const r = ping(net, source, game.target, game.hostName);
     const next = { ...results, [source]: r };
     setResults(next);
     setLog([{ from: source, r }, ...log].slice(0, 5));
@@ -65,6 +73,10 @@ export default function NetworkGame({ locale, game, cleared, onCleared }: { loca
     if (!r.ok) setFails(fails + 1);
     if (!cleared && pcs.every((p) => next[p.id]?.ok)) onCleared(fails);
   }
+
+  const router = net.devices.find((d) => d.kind === "router");
+  const server = net.devices.find((d) => d.kind === "server");
+  const ctx: NetCtx = { host: game.hostName ?? "", dns: server?.ip ?? "", lan: lanLabel(router?.lanIp, router?.lanMask) };
 
   const toSvg = (e: React.PointerEvent) => {
     const svg = svgRef.current!;
@@ -77,9 +89,9 @@ export default function NetworkGame({ locale, game, cleared, onCleared }: { loca
   const hit = (x: number, y: number) => net.devices.find((d) => Math.abs(d.x - x) < 42 && Math.abs(d.y - y) < 36);
 
   const reason = (r: PingResult, from: string) => {
-    if (r.ok) return ui.reply(game.target);
-    const fn = ui.reasons[r.reason] as (d: string) => string;
-    return fn(r.reason === "noCable" ? dev(from).label : (r.detail ?? ""));
+    if (r.ok) return ui.reply(game.hostName ? `${game.hostName} [${game.target}]` : game.target);
+    const fn = ui.reasons[r.reason] as (d: string, c: NetCtx) => string;
+    return fn(r.reason === "noCable" ? dev(from).label : (r.detail ?? ""), ctx);
   };
   const onPath = (a: string, b: string) => {
     for (let i = 0; i < lastHops.length - 1; i++) if ((lastHops[i] === a && lastHops[i + 1] === b) || (lastHops[i] === b && lastHops[i + 1] === a)) return true;
@@ -180,9 +192,9 @@ export default function NetworkGame({ locale, game, cleared, onCleared }: { loca
                 {icon[sel.kind]} {sel.label}
               </p>
               {sel.kind === "pc" ? (
-                (["ip", "mask", "gateway"] as const).map((field) => (
+                (["ip", "mask", "gateway", "dns"] as const).map((field) => (
                   <label key={field} className="flex flex-col gap-1 text-xs font-bold">
-                    {field === "ip" ? ui.ipAddr : field === "mask" ? ui.maskLbl : ui.gatewayLbl}
+                    {field === "ip" ? ui.ipAddr : field === "mask" ? ui.maskLbl : field === "gateway" ? ui.gatewayLbl : ui.dnsLbl}
                     <input value={sel[field] ?? ""} onChange={(e) => setField(field, e.target.value)} disabled={cleared} spellCheck={false} inputMode="decimal" className="rounded-lg border-2 border-line px-2 py-1.5 font-mono text-sm outline-none focus:border-orange" />
                   </label>
                 ))
@@ -231,15 +243,15 @@ export default function NetworkGame({ locale, game, cleared, onCleared }: { loca
               </select>
             </label>
             <button type="button" onClick={runPing} className="flex-1 rounded-xl bg-[#C2410C] px-4 py-2.5 font-mono font-extrabold text-white shadow-[0_4px_0_#7C2D12]">
-              {ui.pingBtn(game.target)}
+              {ui.pingBtn(game.hostName ?? game.target)}
             </button>
           </div>
           <div className="mt-3 flex min-h-[90px] flex-col gap-2 rounded-xl bg-[#1C1917] p-3 font-mono text-[12.5px] leading-relaxed text-[#E7E5E4]" aria-live="polite">
-            {log.length === 0 && <span className="text-white/50">C:\&gt; ping {game.target}</span>}
+            {log.length === 0 && <span className="text-white/50">C:\&gt; ping {game.hostName ?? game.target}</span>}
             {log.map((entry, i) => (
               <div key={i} className={i === 0 ? "" : "opacity-50"}>
                 <span className="text-[#FDBA74]">
-                  {dev(entry.from).label}&gt; ping {game.target}
+                  {dev(entry.from).label}&gt; ping {game.hostName ?? game.target}
                 </span>
                 <br />
                 <span className={entry.r.ok ? "text-[#4ADE80]" : "text-[#FCA5A5]"}>

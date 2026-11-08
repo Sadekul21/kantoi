@@ -21,6 +21,15 @@ export const smartRobot: LabMission = {
     t("Train a k-nearest-neighbours model and test it on 6 new items", "Latih model k-jiran terdekat dan uji pada 6 item baharu", "训练 k 近邻模型并在 6 个新物品上测试"),
     t("Reach at least 80% test accuracy", "Capai sekurang-kurangnya 80% ketepatan ujian", "测试准确率至少达到 80%"),
   ],
+  minutes: 12,
+  learn: {
+    points: [
+      t("Machine learning = learning patterns from labelled examples instead of writing every rule by hand.", "Pembelajaran mesin = belajar corak daripada contoh berlabel, bukannya menulis setiap peraturan sendiri.", "机器学习 = 从带标签的例子中学习规律，而不是手写每条规则。"),
+      t("Each fruit is described by features (numbers): yellowness, length, roundness. The label is the answer: A or B.", "Setiap buah diterangkan oleh ciri (nombor): kekuningan, panjang, kebulatan. Label ialah jawapan: A atau B.", "每个水果用特征（数字）描述：黄色程度、长度、圆度。标签就是答案：A 或 B。"),
+      t("k-NN looks at the k most similar training fruits and copies the majority label. Test on new fruits to see if it really learned.", "k-NN melihat k buah latihan paling serupa dan menyalin label majoriti. Uji pada buah baharu untuk melihat sama ada ia benar-benar belajar.", "k-NN 找出 k 个最相似的训练水果，按多数标签决定。用新水果测试，才知道它是否真的学会了。"),
+    ],
+    example: { label: t("Predicting one new fruit with k = 3", "Meramal satu buah baharu dengan k = 3", "用 k = 3 预测一个新水果"), body: "new fruit: yellow 8, length 8, round 2\nnearest 3: 🍌 B  🍌 B  🍎 A\nmajority → B (banana)", note: t("Two of the three closest examples are B, so the robot says B. Wrong labels in training would flip that vote.", "Dua daripada tiga contoh terdekat ialah B, jadi robot kata B. Label latihan yang salah akan menukar undian itu.", "最近的三个里有两个是 B，所以机器人说 B。训练标签错了就会改变投票结果。") },
+  },
   prerequisites: [],
   difficulty: 2,
   xp: 130,

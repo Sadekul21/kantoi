@@ -15,7 +15,9 @@ export type Zone = {
   story: Text; // short intro story shown on the zone page
   welcome: Text; // the guide's first line
   colors: { card: string; soft: string; accent: string; tab: string };
-  door: { x: number; y: number }; // door position on the city map, in %
+  door: { x: number; y: number }; // where the agent walks to on the city map, in %
+  hotspot: { x: number; y: number; w: number; h: number }; // clickable building area on the city image, in %
+  banner: string; // district banner image (cropped from the city art)
 };
 
 export const zones: Zone[] = [
@@ -32,8 +34,10 @@ export const zones: Zone[] = [
       "代码核心是一座由“活机器”组成的城市，它们只听精确的指令。机器人被困、门被锁住，这里需要会一步步思考的工程师。",
     ),
     welcome: t("Hi! Every app you love started as small steps like these. Write code, break it, fix it — that's how engineers grow.", "Hai! Setiap aplikasi yang anda suka bermula dengan langkah kecil seperti ini. Tulis kod, rosakkan, baiki — begitulah jurutera berkembang.", "你好！你喜欢的每个 App 都是从这样的小步骤开始的。写代码、弄坏它、修好它——工程师就是这样成长的。"),
-    colors: { card: "bg-gradient-to-br from-[#2E1065] to-[#4C1D95] text-white", soft: "text-[#DDD6FE]", accent: "#A78BFA", tab: "bg-[#4C1D95] text-white" },
-    door: { x: 20, y: 61 },
+    colors: { card: "bg-gradient-to-br from-[#312E81] via-[#4C1D95] to-[#1D4ED8] text-white", soft: "text-[#DDD6FE]", accent: "#818CF8", tab: "bg-[#4338CA] text-white" },
+    door: { x: 22, y: 47 },
+    hotspot: { x: 3, y: 24, w: 24, h: 26 },
+    banner: "/tech/code.webp",
   },
   {
     id: "cyber",
@@ -48,8 +52,10 @@ export const zones: Zone[] = [
       "网络安全堡垒是马来西亚的防御控制中心。警报日夜闪烁：诈骗链接、弱密码、开放端口。这里每位防御者都是从你现在的位置起步的。",
     ),
     welcome: t("Agent, the alarms never sleep here. Every ticket is a real attack pattern — learn to stop it before it stops us.", "Ejen, penggera di sini tak pernah tidur. Setiap tiket ialah corak serangan sebenar — belajar menghentikannya sebelum ia menghentikan kita.", "特工，这里的警报从不停歇。每张工单都是真实的攻击模式——在它打倒我们之前学会阻止它。"),
-    colors: { card: "bg-[#0B1F24] text-white", soft: "text-[#C8E6EA]", accent: "#5EEAD4", tab: "bg-[#0B1F24] text-white" },
-    door: { x: 77, y: 44 },
+    colors: { card: "bg-gradient-to-br from-[#0B1A33] via-[#0F3D3E] to-[#14532D] text-white", soft: "text-[#C8F7E3]", accent: "#34D399", tab: "bg-[#0F3D3E] text-white" },
+    door: { x: 36, y: 39 },
+    hotspot: { x: 25, y: 12, w: 21, h: 26 },
+    banner: "/tech/cyber.webp",
   },
   {
     id: "data",
@@ -64,8 +70,10 @@ export const zones: Zone[] = [
       "每小时都有满载数据的船靠港——销售、问卷、传感器。大多杂乱无章。数据侦探负责清洗、质疑，并把它变成可信的决策。",
     ),
     welcome: t("Welcome to the port! Numbers arrive here messy every day. Turn them into decisions people can trust.", "Selamat datang ke pelabuhan! Nombor tiba di sini bersepah setiap hari. Tukarkannya menjadi keputusan yang boleh dipercayai.", "欢迎来到数据港！每天到这里的数字都乱七八糟。把它们变成大家信得过的决策。"),
-    colors: { card: "bg-cyan-soft text-ink", soft: "text-[#0B3B45]", accent: "#0E7490", tab: "bg-teal text-white" },
-    door: { x: 79, y: 86 },
+    colors: { card: "bg-gradient-to-br from-[#0E7490] via-[#0891B2] to-[#CA8A04] text-white", soft: "text-[#E0F7FA]", accent: "#FBBF24", tab: "bg-[#0E7490] text-white" },
+    door: { x: 68, y: 44 },
+    hotspot: { x: 57, y: 19, w: 25, h: 26 },
+    banner: "/tech/data.webp",
   },
   {
     id: "ai",
@@ -80,8 +88,10 @@ export const zones: Zone[] = [
       "AI 枢纽是一座让机器从例子中学习的研究实验室。这里的模型很强大，却会自信地犯错——实验室需要真正懂它们原理的人。",
     ),
     welcome: t("Welcome to the lab. AI isn't magic — it's maths, data and careful testing. Let's build it the right way.", "Selamat datang ke makmal. AI bukan magik — ia matematik, data dan ujian teliti. Mari bina dengan cara yang betul.", "欢迎来到实验室。AI 不是魔法——它是数学、数据和严谨的测试。让我们用正确的方式构建它。"),
-    colors: { card: "bg-gradient-to-br from-[#831843] to-[#BE185D] text-white", soft: "text-[#FCE7F3]", accent: "#F472B6", tab: "bg-[#9D174D] text-white" },
-    door: { x: 50, y: 41 },
+    colors: { card: "bg-gradient-to-br from-[#1E1B4B] via-[#5B21B6] to-[#0891B2] text-white", soft: "text-[#E0E7FF]", accent: "#A78BFA", tab: "bg-[#5B21B6] text-white" },
+    door: { x: 31, y: 74 },
+    hotspot: { x: 9, y: 48, w: 32, h: 33 },
+    banner: "/tech/ai.webp",
   },
   {
     id: "harbor",
@@ -96,8 +106,10 @@ export const zones: Zone[] = [
       "科技港湾让整座城市保持运转：服务器、线缆、Wi-Fi 和云。它一宕机，一切都会停下。这里的建造者打造永不掉线的系统。",
     ),
     welcome: t("Every website needs a machine somewhere. Learn to build, connect and look after those machines.", "Setiap laman web perlukan mesin di suatu tempat. Belajar membina, menyambung dan menjaga mesin itu.", "每个网站背后都有一台机器。学会搭建、连接并照顾好这些机器。"),
-    colors: { card: "bg-gradient-to-br from-[#7C2D12] to-[#C2410C] text-white", soft: "text-[#FFEDD5]", accent: "#FDBA74", tab: "bg-[#9A3412] text-white" },
-    door: { x: 23, y: 93 },
+    colors: { card: "bg-gradient-to-br from-[#0C4A6E] via-[#0F766E] to-[#475569] text-white", soft: "text-[#E0F2FE]", accent: "#38BDF8", tab: "bg-[#0C4A6E] text-white" },
+    door: { x: 80, y: 77 },
+    hotspot: { x: 60, y: 52, w: 38, h: 34 },
+    banner: "/tech/harbor.webp",
   },
 ];
 

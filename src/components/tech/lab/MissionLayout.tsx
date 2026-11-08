@@ -12,6 +12,7 @@ import { HINT_COST, QUIZ_COST, quizScore, type LabMission, type LabStep } from "
 import { useTechProgress } from "@/tech/store";
 import { getZone } from "@/tech/zones";
 import { getZoneUI } from "@/tech/zoneUi";
+import ChartGame from "./ChartGame";
 import CleanGame from "./CleanGame";
 import HintSystem from "./HintSystem";
 import InboxGame from "./InboxGame";
@@ -22,8 +23,9 @@ import MissionResult, { type ResultSummary } from "./MissionResult";
 import NetworkGame from "./NetworkGame";
 import PasswordGame from "./PasswordGame";
 import SqlGame from "./SqlGame";
+import { FirewallLab, LogsHunt } from "./SocGames";
 
-type Phase = { kind: "step"; index: number } | { kind: "quiz" } | { kind: "result"; summary: ResultSummary };
+type Phase = { kind: "learn" } | { kind: "step"; index: number } | { kind: "quiz" } | { kind: "result"; summary: ResultSummary };
 
 function StepGame({ locale, step, cleared, onCleared }: { locale: Locale; step: LabStep; cleared: boolean; onCleared: (mistakes: number) => void }) {
   const props = { locale, cleared, onCleared };
@@ -42,6 +44,12 @@ function StepGame({ locale, step, cleared, onCleared }: { locale: Locale; step: 
       return <KnnGame {...props} game={step.game} />;
     case "network":
       return <NetworkGame {...props} game={step.game} />;
+    case "logs":
+      return <LogsHunt {...props} game={step.game} />;
+    case "firewall":
+      return <FirewallLab {...props} game={step.game} />;
+    case "chart":
+      return <ChartGame {...props} game={step.game} />;
   }
 }
 
@@ -51,7 +59,7 @@ export default function MissionLayout({ locale, mission }: { locale: Locale; mis
   const gui = getGamesUI(locale);
   const zone = getZone(mission.zone)!;
   const progress = useTechProgress();
-  const [phase, setPhase] = useState<Phase>({ kind: "step", index: 0 });
+  const [phase, setPhase] = useState<Phase>({ kind: "learn" });
   const [cleared, setCleared] = useState<boolean[]>(mission.steps.map(() => false));
   const [hints, setHints] = useState<number[]>(mission.steps.map(() => 0));
   const [round, setRound] = useState(0); // remounts the games on replay
@@ -94,6 +102,7 @@ export default function MissionLayout({ locale, mission }: { locale: Locale; mis
     setCleared(mission.steps.map(() => false));
     setHints(mission.steps.map(() => 0));
     setRound((r) => r + 1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   return (
@@ -111,7 +120,51 @@ export default function MissionLayout({ locale, mission }: { locale: Locale; mis
         <span className="ml-auto font-display font-extrabold text-sun">+{mission.xp} XP</span>
       </div>
 
-      {phase.kind === "quiz" ? (
+      {phase.kind === "learn" ? (
+        <div className="mx-auto flex max-w-3xl flex-col gap-4">
+          <section className="rounded-[24px] border border-line bg-white p-5 sm:p-6">
+            <p className="text-xs font-extrabold uppercase tracking-wide text-muted">
+              {ui.learnTitle} · {ui.minutes(mission.minutes)}
+            </p>
+            <h1 className="mt-1 font-display text-3xl font-extrabold leading-tight">
+              {mission.emoji} {tr(mission.title, locale)}
+            </h1>
+            <p className="mt-2 text-[15px] leading-relaxed text-body">{tr(mission.story, locale)}</p>
+            <p className="mt-4 text-xs font-extrabold uppercase tracking-wide text-muted">{ui.objectives}</p>
+            <ul className="mt-1 list-disc pl-5 text-sm text-body">
+              {mission.objectives.map((o, i) => (
+                <li key={i}>{tr(o, locale)}</li>
+              ))}
+            </ul>
+          </section>
+          <section className="rounded-[24px] border-2 border-[#C7D2FE] bg-[#EEF2FF] p-5 sm:p-6">
+            <h2 className="font-display text-xl font-extrabold">💡 {ui.learnTitle}</h2>
+            <ol className="mt-3 flex flex-col gap-2">
+              {mission.learn.points.map((p, i) => (
+                <li key={i} className="flex gap-3 text-[15px] leading-relaxed">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#4338CA] text-sm font-extrabold text-white">{i + 1}</span>
+                  {tr(p, locale)}
+                </li>
+              ))}
+            </ol>
+            <div className="mt-4 overflow-hidden rounded-2xl border border-[#C7D2FE] bg-white">
+              <p className="border-b border-[#E0E7FF] px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-[#4338CA]">
+                {ui.example}: {tr(mission.learn.example.label, locale)}
+              </p>
+              <pre className="overflow-x-auto bg-[#0D1117] p-4 font-mono text-[13px] leading-relaxed text-[#E6EDF3]">{mission.learn.example.body}</pre>
+              <p className="px-4 py-3 text-sm text-body">{tr(mission.learn.example.note, locale)}</p>
+            </div>
+          </section>
+          <button
+            type="button"
+            onClick={() => {
+              setPhase({ kind: "step", index: 0 });
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }} className="rounded-2xl bg-orange px-6 py-4 text-lg font-extrabold text-white shadow-[0_4px_0_#C2410C] hover:brightness-105">
+            {ui.startMission}
+          </button>
+        </div>
+      ) : phase.kind === "quiz" ? (
         <div className="mx-auto max-w-2xl">
           <LabQuiz locale={locale} quiz={mission.quiz} onDone={finish} />
         </div>

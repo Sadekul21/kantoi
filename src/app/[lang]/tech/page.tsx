@@ -5,6 +5,9 @@ import Mascot from "@/components/brand/Mascot";
 import CityMap from "@/components/tech/CityMap";
 import { isLocale } from "@/i18n/config";
 import { getTechUI } from "@/tech/ui";
+import Link from "next/link";
+import { getQuestUI } from "@/tech/quest/ui";
+import { questLevels } from "@/tech/quest/levels";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/tech">): Promise<Metadata> {
   const { lang } = await params;
@@ -18,6 +21,7 @@ export default async function TechCityPage({ params }: PageProps<"/[lang]/tech">
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const ui = getTechUI(lang);
+  const quest = getQuestUI(lang);
 
   return (
     <>
@@ -25,12 +29,16 @@ export default async function TechCityPage({ params }: PageProps<"/[lang]/tech">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-8 px-5 pb-12 pt-10 sm:pt-14">
           <div className="flex min-w-0 flex-[999_1_480px] flex-col gap-5">
             <span className="self-start rounded-full border border-mint/35 bg-mint/10 px-4 py-2 text-xs font-bold uppercase tracking-wide text-[#99F6E4]">{ui.badge}</span>
+            <p className="font-display text-sm font-extrabold tracking-wide text-[#FFD23F]">{ui.motto}</p>
             <h1 className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
               {ui.heroTitle}
               <br />
               <span className="text-[#FF8A4C]">{ui.heroTitle2}</span>
             </h1>
             <p className="max-w-2xl text-lg leading-relaxed text-[#C8E6EA]">{ui.heroText}</p>
+            <Link href={`/${lang}/tech/quest`} className="self-start rounded-2xl border-b-4 border-[#C2410C] bg-orange px-6 py-3.5 font-display text-lg font-extrabold text-white shadow-lg hover:brightness-105">
+              ⚔️ {quest.play}
+            </Link>
           </div>
           <div className="mx-auto flex-[1_1_220px] text-center">
             <Mascot size={230} mood="wow" className="float-y mx-auto h-auto w-[170px] sm:w-[220px]" />
@@ -39,6 +47,19 @@ export default async function TechCityPage({ params }: PageProps<"/[lang]/tech">
       </section>
 
       <div className="mx-auto max-w-6xl px-5 pb-16 pt-8">
+        <Link href={`/${lang}/tech/quest`} className="group mb-6 flex flex-wrap items-center gap-5 rounded-[24px] border-4 border-[#3B2A1A] bg-gradient-to-r from-[#2A1B10] via-[#4A3423] to-[#166534] p-5 text-white shadow-xl transition hover:-translate-y-1">
+          <span className="text-5xl" aria-hidden="true">
+            ⚔️
+          </span>
+          <div className="min-w-[220px] flex-1">
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FFD23F]">{quest.storyMode} · {questLevels.length} {quest.level}</p>
+            <p className="font-display text-2xl font-extrabold">
+              {quest.name}: <span className="text-[#FF8A4C]">{quest.tagline}</span>
+            </p>
+            <p className="mt-1 text-sm text-[#FDE68A]">{quest.story}</p>
+          </div>
+          <span className="rounded-2xl border-b-4 border-[#C2410C] bg-orange px-5 py-3 font-display font-extrabold transition group-hover:translate-x-1">{quest.play}</span>
+        </Link>
         <CityMap locale={lang} />
 
         <section className="mt-10 rounded-[24px] border border-line bg-white p-6">

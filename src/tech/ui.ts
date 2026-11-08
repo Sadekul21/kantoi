@@ -5,10 +5,11 @@ import type { Locale } from "@/i18n/config";
 const en = {
   name: "Tech City",
   badge: "NEW · KANTOI Tech City",
+  motto: "Explore. Build. Defend. Analyze. Innovate.",
   heroTitle: "Learn tech like it's your first job —",
   heroTitle2: "one mission at a time.",
   heroText:
-    "Create your agent and walk into Code Core, Cyber Fort and Data Port. Write code that moves your bot, wire logic gates, crack ciphers, run live SQL and beat timed bosses — the computer science, cyber security and data skills universities and employers look for, from school level to professional.",
+    "Create your agent and walk into five districts: Code Core, Cyber Fort, Data Port, AI Nexus and Tech Harbor. Write code that moves your bot, hunt attackers in server logs, run live SQL, train an AI and fix a broken network — the computer science, cyber security, data, AI and IT skills universities and employers look for, from school level to professional.",
   agent: "Agent profile",
   rank: "Rank",
   xp: "XP",
@@ -72,10 +73,11 @@ export type TechUI = typeof en;
 const ms: TechUI = {
   name: "Bandar Teknologi",
   badge: "BAHARU · Bandar Teknologi KANTOI",
+  motto: "Teroka. Bina. Pertahan. Analisis. Inovasi.",
   heroTitle: "Belajar teknologi seperti kerja pertama anda —",
   heroTitle2: "satu misi demi satu misi.",
   heroText:
-    "Cipta ejen anda dan masuk ke Teras Kod, Kubu Siber dan Pelabuhan Data. Tulis kod yang menggerakkan bot, sambung get logik, pecahkan sifer, jalankan SQL secara langsung dan kalahkan bos bermasa — kemahiran sains komputer, keselamatan siber dan data yang dicari universiti dan majikan, dari tahap sekolah hingga profesional.",
+    "Cipta ejen anda dan masuk ke lima daerah: Teras Kod, Kubu Siber, Pelabuhan Data, Nexus AI dan Pelabuhan Teknologi. Tulis kod yang menggerakkan bot, buru penyerang dalam log pelayan, jalankan SQL secara langsung, latih AI dan baiki rangkaian yang rosak — kemahiran sains komputer, keselamatan siber, data, AI dan IT yang dicari universiti dan majikan, dari tahap sekolah hingga profesional.",
   agent: "Profil ejen",
   rank: "Pangkat",
   xp: "XP",
@@ -135,10 +137,11 @@ const ms: TechUI = {
 const zh: TechUI = {
   name: "科技城",
   badge: "全新 · KANTOI 科技城",
+  motto: "探索 · 构建 · 防御 · 分析 · 创新",
   heroTitle: "像第一份工作一样学科技——",
   heroTitle2: "一次完成一个任务。",
   heroText:
-    "创建你的特工，走进代码核心、网络安全堡垒和数据港。写代码指挥机器人、连接逻辑门、破解密码、运行实时 SQL、限时击败 Boss——学会大学和雇主看重的计算机科学、网络安全和数据技能，从中小学到专业水平。",
+    "创建你的特工，走进五大城区：代码核心、网络安全堡垒、数据港、AI 枢纽和科技港湾。写代码指挥机器人、在服务器日志里追踪攻击者、运行实时 SQL、训练 AI、修复断掉的网络——学会大学和雇主看重的计算机科学、网络安全、数据、AI 和 IT 技能，从中小学到专业水平。",
   agent: "特工档案",
   rank: "等级",
   xp: "经验值",

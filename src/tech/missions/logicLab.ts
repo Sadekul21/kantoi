@@ -21,6 +21,15 @@ export const logicLab: LabMission = {
     t("Pick up the key and use if to open the door", "Ambil kunci dan guna if untuk membuka pintu", "拿到钥匙，用 if 打开门"),
     t("Use repeat and a variable to keep code short", "Guna repeat dan pemboleh ubah supaya kod pendek", "用 repeat 和变量让代码更短"),
   ],
+  minutes: 12,
+  learn: {
+    points: [
+      t("A program is a list of exact instructions. BYTE runs them top to bottom — it never guesses.", "Program ialah senarai arahan tepat. BYTE menjalankannya dari atas ke bawah — ia tidak pernah meneka.", "程序是一串精确的指令。BYTE 从上到下执行——它从不猜测。"),
+      t("if (condition) { … } runs code only when the condition is true, e.g. if (hasKey == true).", "if (syarat) { … } menjalankan kod hanya apabila syarat benar, cth. if (hasKey == true).", "if (条件) { … } 只在条件成立时执行，例如 if (hasKey == true)。"),
+      t("repeat(n) { … } repeats a pattern. A variable (let steps = 5) gives a number a name you can reuse.", "repeat(n) { … } mengulang corak. Pemboleh ubah (let steps = 5) memberi nama kepada nombor untuk diguna semula.", "repeat(n) { … } 会重复一个模式。变量（let steps = 5）给数字起个名字，方便重复使用。"),
+    ],
+    example: { label: t("Walk 3 right, then down only if the key is in your pocket", "Jalan 3 ke kanan, kemudian ke bawah hanya jika kunci ada", "向右走 3 步，只有拿到钥匙才往下走"), body: "let steps = 3\nrepeat(steps) {\n  moveRight()\n}\nif (hasKey == true) {\n  moveDown()\n}", note: t("The loop runs moveRight() 3 times. moveDown() runs only when hasKey is true.", "Gelung menjalankan moveRight() 3 kali. moveDown() hanya berjalan apabila hasKey benar.", "循环执行 moveRight() 3 次；只有 hasKey 为 true 时才执行 moveDown()。") },
+  },
   prerequisites: ["bot-boot-camp"],
   difficulty: 1,
   xp: 120,

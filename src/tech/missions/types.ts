@@ -4,6 +4,7 @@ import type { CleanTable } from "../engine/dataClean";
 import type { Email } from "../engine/phishing";
 import type { Item, Label, Sample } from "../engine/knn";
 import type { NetState } from "../engine/network";
+import type { LogLine, Packet } from "../engine/firewall";
 
 // Config for game missions (play → quiz → result). A validator key tells the
 // mission page which game engine checks the player's work.
@@ -14,9 +15,14 @@ export type InboxGame = { type: "inbox"; emails: Email[]; pass: number };
 export type PasswordGame = { type: "password"; minEntropy: number };
 export type CleanGame = { type: "clean"; table: CleanTable };
 export type SqlGame = { type: "sql"; table: CleanTable; question: Text; groupColumn: string; metric: string; answer: string; starter: string };
-export type KnnGame = { type: "knn"; train: (Item & { truth: Label })[]; test: Sample[]; noisy: string[]; pass: number };
-export type NetworkGame = { type: "network"; state: NetState; target: string };
-export type GameConfig = GridGame | InboxGame | PasswordGame | CleanGame | SqlGame | KnnGame | NetworkGame;
+// Optional theme so the same k-NN lab can teach with fruit, messages or anything with 3 features (0–10).
+export type KnnTheme = { a: { icon: string; name: Text }; b: { icon: string; name: Text }; feats: [Text, Text, Text]; help: Text };
+export type KnnGame = { type: "knn"; train: (Item & { truth: Label; text?: Text })[]; test: (Sample & { text?: Text })[]; noisy: string[]; pass: number; theme?: KnnTheme };
+export type NetworkGame = { type: "network"; state: NetState; target: string; hostName?: string };
+export type ChartGame = { type: "chart"; table: CleanTable; question: Text; best: "bar" | "line" | "pie"; claims: { text: Text; correct: boolean; why: Text }[] };
+export type LogsGame = { type: "logs"; logs: LogLine[]; attacker: string; busy: string };
+export type FirewallGame = { type: "firewall"; logs: LogLine[]; packets: Packet[]; ports: number[] };
+export type GameConfig = GridGame | InboxGame | PasswordGame | CleanGame | SqlGame | KnnGame | NetworkGame | LogsGame | FirewallGame | ChartGame;
 
 export type LabStep = {
   title: Text;
@@ -37,6 +43,8 @@ export type LabMission = {
   title: Text;
   story: Text;
   objectives: Text[];
+  learn: { points: Text[]; example: { label: Text; body: string; note: Text } }; // taught before the challenge
+  minutes: number; // estimated time
   prerequisites: string[]; // mission ids that should be done first (shown as advice)
   steps: LabStep[];
   difficulty: 1 | 2 | 3;
@@ -44,7 +52,7 @@ export type LabMission = {
   bonusXp?: number; // extra XP for clearing the bonus step
   points: number; // league points on first clear
   quiz: QuizQuestion[];
-  validator: "logic-lab" | "phishing" | "data-clean" | "knn" | "network";
+  validator: "logic-lab" | "phishing" | "data-clean" | "knn" | "network" | "soc";
 };
 
 export const HINT_COST = 10; // XP lost per hint used

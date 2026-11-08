@@ -126,6 +126,15 @@ export const phishingAttack: LabMission = {
     t("Hover links to reveal where they really go", "Halakan pada pautan untuk melihat destinasi sebenar", "悬停链接查看真实去向"),
     t("Mark 7 of 8 emails correctly, with a real warning sign for each phish", "Tandakan 7 daripada 8 e-mel dengan betul, dengan tanda amaran sebenar untuk setiap phishing", "8 封邮件至少判断对 7 封，每封钓鱼邮件要选出真正的警示信号"),
   ],
+  minutes: 10,
+  learn: {
+    points: [
+      t("Phishing emails pretend to be a brand you trust so you click, pay or type a password.", "E-mel phishing menyamar sebagai jenama yang anda percayai supaya anda klik, bayar atau taip kata laluan.", "钓鱼邮件冒充你信任的品牌，诱你点击、付款或输入密码。"),
+      t("Check 5 clues: the real sender domain, pressure words, the real link behind the text, risky attachments, and requests for passwords or card details.", "Semak 5 petunjuk: domain penghantar sebenar, kata-kata desakan, pautan sebenar di sebalik teks, lampiran berisiko, dan permintaan kata laluan atau butiran kad.", "检查 5 个线索：真实发件域名、催促用语、文字背后的真实链接、可疑附件、索要密码或卡号。"),
+      t("Read a domain from the right: in bankxyz.com.my.verify-id.net the real owner is verify-id.net.", "Baca domain dari kanan: dalam bankxyz.com.my.verify-id.net pemilik sebenar ialah verify-id.net.", "域名要从右往左看：bankxyz.com.my.verify-id.net 真正的主人是 verify-id.net。"),
+    ],
+    example: { label: t("Spot the trick", "Kenal pasti helahnya", "找出诡计"), body: "From:  Bank XYZ <alert@bankxyz-secure.co>\nText:  \"Verify in 24 hours or lose access\"\nLink:  shows  www.bankxyz.com.my\n       goes to bankxyz-secure.co/verify.php", note: t("Lookalike domain + urgency + the link text hides the real address → phishing.", "Domain tiruan + desakan + teks pautan menyorok alamat sebenar → phishing.", "仿冒域名 + 制造紧迫 + 链接文字掩盖真实地址 → 钓鱼。") },
+  },
   prerequisites: ["phishing-patrol"],
   difficulty: 2,
   xp: 120,

@@ -4,6 +4,7 @@ import { CheckCircle2, Lock } from "lucide-react";
 import { tr, type Locale } from "@/i18n/config";
 import type { DistrictId, Tier } from "@/tech";
 import { levelStates } from "@/tech/engine/progress";
+import { levelPlay } from "@/tech/curriculum";
 import type { TechProgress } from "@/tech/store";
 import { getZoneUI } from "@/tech/zoneUi";
 import { AgentAvatar } from "../Agent";
@@ -53,6 +54,10 @@ export default function ModuleMap({ locale, zone, tier, progress, accent }: { lo
                     <span className="rounded-full bg-page px-2 py-1 text-muted">⏳ {ui.comingSoon}</span>
                   ) : s.complete ? (
                     <span className="rounded-full bg-leaf-soft px-2 py-1 text-leaf">✓ {ui.complete}</span>
+                  ) : s.unlocked && s.done > 0 ? (
+                    <span className="rounded-full bg-[#FFF4EC] px-2 py-1 text-orange-dark">
+                      ◐ {ui.inProgress} · {s.done}/{module.missionIds.length}
+                    </span>
                   ) : (
                     <span className="text-muted">
                       {s.done}/{module.missionIds.length} {ui.missions}
@@ -60,13 +65,27 @@ export default function ModuleMap({ locale, zone, tier, progress, accent }: { lo
                   )}
                 </span>
               </div>
-              <div className="mt-2 flex flex-wrap gap-1.5" aria-label={ui.topics}>
-                {module.subtopics.map((topic) => (
-                  <span key={topic} className="rounded-full border border-line px-2 py-0.5 text-xs font-semibold text-body">
-                    {topic}
-                  </span>
-                ))}
-              </div>
+              <p className="mt-0.5 text-xs font-bold text-muted">{tr(levelPlay[module.level], locale)}</p>
+              {module.units.length > 0 && (
+                <div className="mt-2 flex flex-col gap-1.5">
+                  {module.units.map((unit) => (
+                    <details key={unit.code} className="group rounded-xl bg-page px-3 py-2">
+                      <summary className="cursor-pointer list-none text-sm font-bold">
+                        <span className="mr-1.5 font-mono text-xs text-muted">{unit.code}</span>
+                        {tr(unit.title, locale)}
+                        <span className="ml-1 text-xs font-semibold text-muted">· {unit.topics.length} {ui.topics.toLowerCase()} ▾</span>
+                      </summary>
+                      <div className="mt-2 flex flex-wrap gap-1.5" aria-label={ui.topics}>
+                        {unit.topics.map((topic) => (
+                          <span key={topic} className="rounded-full border border-line bg-white px-2 py-0.5 text-xs font-semibold text-body">
+                            {topic}
+                          </span>
+                        ))}
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              )}
               {!s.comingSoon && (
                 <div className="mt-3 flex flex-col gap-2">
                   {!s.unlocked && <p className="text-xs font-bold text-muted">🔒 {ui.locked}</p>}

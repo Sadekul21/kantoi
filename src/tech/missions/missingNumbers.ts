@@ -60,6 +60,15 @@ export const missingNumbers: LabMission = {
     t("Write SQL to compare every city's average sales", "Tulis SQL untuk membandingkan purata jualan setiap bandar", "写 SQL 比较每个城市的平均销售额"),
     t("Answer the case with evidence from your query", "Jawab kes dengan bukti daripada query anda", "用查询结果作为证据回答案件"),
   ],
+  minutes: 15,
+  learn: {
+    points: [
+      t("Dirty data gives confident but wrong answers. Clean first, analyse second.", "Data kotor memberi jawapan yakin tetapi salah. Bersihkan dahulu, analisis kemudian.", "脏数据会给出自信却错误的答案。先清洗，再分析。"),
+      t("Common problems: duplicate rows, blanks, impossible values and the same thing spelled differently.", "Masalah biasa: baris pendua, kosong, nilai mustahil dan perkara sama dieja berbeza.", "常见问题：重复行、空白、不可能的值、同一事物不同写法。"),
+      t("SQL answers questions: SELECT city, AVG(sales) FROM sales GROUP BY city gives one average per city.", "SQL menjawab soalan: SELECT city, AVG(sales) FROM sales GROUP BY city memberi satu purata setiap bandar.", "SQL 用来回答问题：SELECT city, AVG(sales) FROM sales GROUP BY city 会给出每个城市的平均值。"),
+    ],
+    example: { label: t("Why spelling matters", "Mengapa ejaan penting", "为什么拼写很重要"), body: "city      | sales\nPenang    | 420\npenang    | 400   ← counted as a different city!\nPENANG    | 480\n\nFix format → 3 rows of 'Penang' → AVG = 433.33", note: t("GROUP BY treats each spelling as a new group, so one city becomes three until you fix the format.", "GROUP BY menganggap setiap ejaan kumpulan baharu, jadi satu bandar menjadi tiga sehingga format dibetulkan.", "GROUP BY 把每种写法当成新组，不统一格式的话一个城市会变成三个。") },
+  },
   prerequisites: ["data-detective"],
   difficulty: 2,
   xp: 130,
@@ -92,6 +101,26 @@ export const missingNumbers: LabMission = {
         t("You need one row per city, so keep GROUP BY city.", "Anda perlukan satu baris setiap bandar, jadi kekalkan GROUP BY city.", "每个城市一行，所以保留 GROUP BY city。"),
         t("Replace COUNT(*) with AVG(sales) to see each city's average.", "Gantikan COUNT(*) dengan AVG(sales) untuk melihat purata setiap bandar.", "把 COUNT(*) 换成 AVG(sales) 查看各城市平均值。"),
         t("SELECT city, AVG(sales) FROM sales GROUP BY city ORDER BY AVG(sales) DESC", "SELECT city, AVG(sales) FROM sales GROUP BY city ORDER BY AVG(sales) DESC", "SELECT city, AVG(sales) FROM sales GROUP BY city ORDER BY AVG(sales) DESC"),
+      ],
+    },
+    {
+      title: t("Chart and conclusion", "Carta dan kesimpulan", "图表与结论"),
+      goal: t("Show the answer with the right chart and choose a conclusion the data really supports.", "Tunjukkan jawapan dengan carta yang betul dan pilih kesimpulan yang benar-benar disokong data.", "用合适的图表展示答案，并选择数据真正支持的结论。"),
+      game: {
+        type: "chart",
+        table,
+        question: t("How do the cities compare on average sales?", "Bagaimana bandar-bandar dibandingkan dari segi purata jualan?", "各城市的平均销售额相比如何？"),
+        best: "bar",
+        claims: [
+          { text: t("Penang has the highest average sale (422.5), slightly above Johor (412.5). With only 3–5 sales per city, the gap is small.", "Pulau Pinang mempunyai purata jualan tertinggi (422.5), sedikit di atas Johor (412.5). Dengan hanya 3–5 jualan setiap bandar, jurangnya kecil.", "槟城平均销售额最高（422.5），略高于柔佛（412.5）。每个城市只有 3–5 笔销售，差距不大。"), correct: true, why: t("Right: it states what the data shows and admits the limitation (small sample).", "Betul: ia menyatakan apa yang ditunjukkan data dan mengakui hadnya (sampel kecil).", "正确：它说出数据显示的内容，也承认了局限（样本小）。") },
+          { text: t("Penang sold the most items in total.", "Pulau Pinang menjual paling banyak item secara keseluruhan.", "槟城卖出的总数最多。"), correct: false, why: t("An average is not a total. A city with many small sales could have a bigger total.", "Purata bukan jumlah. Bandar dengan banyak jualan kecil mungkin mempunyai jumlah lebih besar.", "平均数不等于总数。销售笔数多但金额小的城市，总数可能更大。") },
+          { text: t("Sales are rising across Malaysia over time.", "Jualan meningkat di seluruh Malaysia dari semasa ke semasa.", "全马来西亚的销售额正在随时间上升。"), correct: false, why: t("The data has no dates, so it can't show a trend over time.", "Data tiada tarikh, jadi ia tidak boleh menunjukkan trend mengikut masa.", "数据里没有日期，无法显示随时间的趋势。") },
+        ],
+      },
+      hints: [
+        t("One number per city, compared side by side — which chart does that?", "Satu nombor setiap bandar, dibandingkan sebelah-menyebelah — carta mana buat begitu?", "每个城市一个数字、并排比较——哪种图表适合？"),
+        t("Check each claim: is it about averages, totals or time? Which one does this data contain?", "Semak setiap dakwaan: tentang purata, jumlah atau masa? Yang mana ada dalam data ini?", "检查每个结论：说的是平均数、总数还是时间？数据里有哪个？"),
+        t("Bar chart + the claim that mentions the small sample.", "Carta bar + dakwaan yang menyebut sampel kecil.", "柱状图 + 提到样本小的那个结论。"),
       ],
     },
   ],

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Locale } from "@/i18n/config";
+import { tr, type Locale, type Text } from "@/i18n/config";
 import { evaluate, type Item, type Label } from "@/tech/engine/knn";
 import { getGamesUI } from "@/tech/gamesUi";
 import type { KnnGame as KnnConfig } from "@/tech/missions";
@@ -43,10 +43,20 @@ function Bars({ f, labels }: { f: Item["f"]; labels: string[] }) {
   );
 }
 
+// Themed missions show the item itself (e.g. a message preview) instead of a drawn fruit.
+function Thing({ f, text, icon, locale, size = 56 }: { f: Item["f"]; text?: Text; icon?: string; locale: Locale; size?: number }) {
+  if (!icon) return <Fruit f={f} size={size} />;
+  if (!text) return <span className="text-3xl" aria-hidden="true">{icon}</span>;
+  return <p className="min-h-[52px] w-full rounded-lg bg-page px-2 py-1.5 text-left text-[11.5px] leading-snug text-ink">{tr(text, locale)}</p>;
+}
+
 // Label → train a real k-NN → test on unseen items, with an overfitting toggle.
 export default function KnnGame({ locale, game, cleared, onCleared }: { locale: Locale; game: KnnConfig; cleared: boolean; onCleared: (mistakes: number) => void }) {
   const ui = getGamesUI(locale);
-  const feats = [ui.featYellow, ui.featLength, ui.featRound];
+  const th = game.theme;
+  const feats = th ? th.feats.map((f) => tr(f, locale)) : [ui.featYellow, ui.featLength, ui.featRound];
+  const ic = { A: th?.a.icon ?? "🍎", B: th?.b.icon ?? "🍌" };
+  const mapTitle = th ? `${feats[0]} → · ${feats[2]} ↑` : ui.mapTitle;
   const [labels, setLabels] = useState<Record<string, Label>>(cleared ? Object.fromEntries(game.train.map((t) => [t.id, t.truth])) : {});
   const [k, setK] = useState<1 | 5>(5);
   const [result, setResult] = useState<ReturnType<typeof evaluate> | null>(null);
@@ -84,17 +94,17 @@ export default function KnnGame({ locale, game, cleared, onCleared }: { locale: 
           <h3 className="font-display text-lg font-extrabold">{ui.knnLabelTitle}</h3>
           <span className="rounded-full bg-[#FCE7F3] px-3 py-1 text-sm font-bold text-[#9D174D]">{ui.labeled(Object.keys(labels).length, game.train.length)}</span>
         </div>
-        <p className="mb-3 text-sm text-body">{ui.knnLabelHelp}</p>
+        <p className="mb-3 text-sm text-body">{th ? tr(th.help, locale) : ui.knnLabelHelp}</p>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           {game.train.map((item, i) => (
             <li key={item.id} className={`flex flex-col items-center gap-1.5 rounded-2xl border-2 p-2 ${labels[item.id] ? "border-[#F9A8D4] bg-[#FDF2F8]" : "border-line"}`}>
               <span className="self-start text-[10px] font-bold text-muted">#{i + 1}</span>
-              <Fruit f={item.f} />
+              <Thing f={item.f} text={item.text} icon={th ? ic.A : undefined} locale={locale} />
               <Bars f={item.f} labels={feats} />
               <div className="grid w-full grid-cols-2 gap-1">
                 {(["A", "B"] as const).map((l) => (
                   <button key={l} type="button" disabled={cleared} aria-pressed={labels[item.id] === l} aria-label={`#${i + 1} ${l}`} onClick={() => label(item.id, l)} className={`rounded-lg border-2 py-1 text-sm font-extrabold ${labels[item.id] === l ? (l === "A" ? "border-danger bg-danger text-white" : "border-sun bg-sun text-ink") : "border-line hover:bg-page"}`}>
-                    {l === "A" ? "A 🍎" : "B 🍌"}
+                    {l} {ic[l]}
                   </button>
                 ))}
               </div>
@@ -142,12 +152,12 @@ export default function KnnGame({ locale, game, cleared, onCleared }: { locale: 
                   const ok = p.predicted === p.actual;
                   return (
                     <li key={p.id} className={`flex flex-col items-center rounded-xl border-2 p-1.5 text-xs font-bold ${ok ? "border-leaf bg-leaf-soft" : "border-danger bg-danger/10"}`}>
-                      <Fruit f={item.f} size={44} />
+                      {th ? <span className="line-clamp-3 min-h-[42px] text-left text-[10.5px] font-semibold leading-snug text-ink">{item.text ? tr(item.text, locale) : "•"}</span> : <Fruit f={item.f} size={44} />}
                       <span>
-                        {ui.robotSays}: {p.predicted === "A" ? "🍎" : "🍌"}
+                        {ui.robotSays}: {ic[p.predicted]}
                       </span>
                       <span className="text-muted">
-                        {ui.really}: {p.actual === "A" ? "🍎" : "🍌"} {ok ? "✓" : "✗"}
+                        {ui.really}: {ic[p.actual]} {ok ? "✓" : "✗"}
                       </span>
                     </li>
                   );
@@ -155,8 +165,8 @@ export default function KnnGame({ locale, game, cleared, onCleared }: { locale: 
               </ul>
             </div>
             <figure>
-              <figcaption className="mb-1 text-xs font-bold text-muted">{ui.mapTitle}</figcaption>
-              <svg viewBox="0 0 300 300" className="w-full max-w-[300px] rounded-xl bg-page" role="img" aria-label={ui.mapTitle}>
+              <figcaption className="mb-1 text-xs font-bold text-muted">{mapTitle}</figcaption>
+              <svg viewBox="0 0 300 300" className="w-full max-w-[300px] rounded-xl bg-page" role="img" aria-label={mapTitle}>
                 <line x1="20" y1="280" x2="290" y2="280" stroke="#94A3B8" />
                 <line x1="20" y1="280" x2="20" y2="10" stroke="#94A3B8" />
                 {game.train.map((t) => (

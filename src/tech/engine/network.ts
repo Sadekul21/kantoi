@@ -2,7 +2,7 @@
 // PCs → switch → router (LAN side) → router (server side) → server.
 
 export type DeviceKind = "pc" | "switch" | "router" | "server";
-export type Device = { id: string; kind: DeviceKind; label: string; x: number; y: number; ip?: string; mask?: string; gateway?: string; lanIp?: string; lanMask?: string; wanIp?: string; wanMask?: string; editable?: boolean };
+export type Device = { id: string; kind: DeviceKind; label: string; x: number; y: number; ip?: string; mask?: string; gateway?: string; dns?: string; lanIp?: string; lanMask?: string; wanIp?: string; wanMask?: string; editable?: boolean };
 export type Cable = [string, string];
 export type NetState = { devices: Device[]; cables: Cable[] };
 
@@ -17,7 +17,8 @@ export type PingFail =
   | "gatewayMissing"
   | "uplinkMissing"
   | "serverCable"
-  | "returnPath";
+  | "returnPath"
+  | "dnsFail";
 export type PingResult = { ok: true; hops: string[] } | { ok: false; reason: PingFail; hops: string[]; detail?: string };
 
 const parse = (ip?: string) => {
@@ -55,7 +56,9 @@ export function canConnect(s: NetState, a: string, b: string): boolean {
   return pair === "pc-switch" || pair === "router-switch" || pair === "router-server";
 }
 
-export function ping(s: NetState, fromId: string, targetIp: string): PingResult {
+// target can be an IP or a host name; names are resolved by the DNS server set on the PC.
+export function ping(s: NetState, fromId: string, target: string, hostName?: string): PingResult {
+  const targetIp = target;
   const pc = s.devices.find((d) => d.id === fromId)!;
   const sw = s.devices.find((d) => d.kind === "switch")!;
   const router = s.devices.find((d) => d.kind === "router")!;
@@ -78,5 +81,7 @@ export function ping(s: NetState, fromId: string, targetIp: string): PingResult 
   hops.push(server.id);
   // The reply must find its way back: the router only knows its own LAN subnet.
   if (!sameSubnet(pc.ip!, router.lanIp!, router.lanMask!)) return { ok: false, reason: "returnPath", hops, detail: pc.ip };
+  // Using a name: the PC must ask the right DNS server (here the school server) first.
+  if (hostName && pc.dns?.trim() !== server.ip) return { ok: false, reason: "dnsFail", hops: [pc.id], detail: pc.dns || "—" };
   return { ok: true, hops };
 }
