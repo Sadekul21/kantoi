@@ -9,7 +9,7 @@ import { getMission, tierPoints, tierXp } from "./index";
 // so it syncs to the account and shows on the dashboard.
 
 export type Agent = { name: string; suit: number; gear: number };
-export type TechProgress = { done: Record<string, { stars: number; at: number }>; xp: number; agent?: Agent };
+export type TechProgress = { done: Record<string, { stars: number; at: number }>; xp: number; agent?: Agent; streak?: { day: string; count: number } };
 
 const KEY = "kantoi-tech";
 const EVENT = "kantoi-tech-change";
@@ -24,16 +24,28 @@ function load(): TechProgress {
   }
 }
 
+export const dayKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+// Daily streak: finishing any mission today keeps it alive; missing a day resets it.
+function bumpStreak(streak: TechProgress["streak"]) {
+  const today = dayKey();
+  if (streak?.day === today) return streak;
+  const yesterday = dayKey(new Date(Date.now() - 864e5));
+  return { day: today, count: streak?.day === yesterday ? streak.count + 1 : 1 };
+}
+
 // Returns the XP earned this time (0 when replaying a mission you already finished).
-export function saveMission(id: string, stars: number): number {
+// Game missions (missions/) pass their own XP and points; classic missions use their tier.
+export function saveMission(id: string, stars: number, reward?: { xp: number; points: number }): number {
   const mission = getMission(id);
-  if (!mission) return 0;
+  if (!mission && !reward) return 0;
   const progress = load();
   const old = progress.done[id];
   const firstTime = !old;
-  const gained = firstTime ? tierXp[mission.tier] : 0;
+  const gained = firstTime ? (reward?.xp ?? tierXp[mission!.tier]) : 0;
   const next: TechProgress = {
     ...progress,
+    streak: bumpStreak(progress.streak),
     xp: progress.xp + gained,
     done: { ...progress.done, [id]: { stars: Math.max(stars, old?.stars ?? 0), at: Date.now() } },
   };
@@ -43,7 +55,7 @@ export function saveMission(id: string, stars: number): number {
   } catch {
     // private mode: progress lasts for this visit only
   }
-  if (firstTime) recordResult(`tech:${id}`, true, tierPoints[mission.tier]);
+  if (firstTime) recordResult(`tech:${id}`, true, reward?.points ?? tierPoints[mission!.tier]);
   return gained;
 }
 

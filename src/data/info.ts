@@ -1,7 +1,7 @@
 import type { Text } from "@/i18n/config";
 
-// Change this to your own contact email before you publish.
-export const CONTACT_EMAIL = "your-email@example.com";
+// Put the team's real address here. While it is empty, the page doesn't show a fake one.
+export const CONTACT_EMAIL = "";
 
 export type InfoPage = {
   title: Text;
@@ -131,9 +131,9 @@ export const infoPages: Record<string, InfoPage> = {
         heading: { en: "Say hello", ms: "Hubungi kami", zh: "联系我们" },
         body: [
           {
-            en: `Questions, ideas or a scam we should add to the game? Email us at ${CONTACT_EMAIL}.`,
-            ms: `Soalan, idea atau scam yang patut kami tambah ke dalam permainan? E-mel kami di ${CONTACT_EMAIL}.`,
-            zh: `有问题、想法，或想让我们加入游戏的骗局？请发电邮至 ${CONTACT_EMAIL}。`,
+            en: CONTACT_EMAIL ? `Questions, ideas or a scam we should add to the game? Email us at ${CONTACT_EMAIL}.` : "Questions, ideas or a scam we should add to the game? Tell your teacher, or share it with the KANTOI! team at the Putrajaya Idea Festival 2026.",
+            ms: CONTACT_EMAIL ? `Soalan, idea atau scam yang patut kami tambah ke dalam permainan? E-mel kami di ${CONTACT_EMAIL}.` : "Soalan, idea atau scam yang patut kami tambah ke dalam permainan? Beritahu guru anda, atau kongsikan dengan pasukan KANTOI! di Festival Idea Putrajaya 2026.",
+            zh: CONTACT_EMAIL ? `有问题、想法，或想让我们加入游戏的骗局？请发电邮至 ${CONTACT_EMAIL}。` : "有问题、想法，或想让我们加入游戏的骗局？告诉你的老师，或在 2026 布城创意节上分享给 KANTOI! 团队。",
           },
         ],
       },

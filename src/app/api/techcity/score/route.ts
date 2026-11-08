@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getCollections } from "@/lib/collections";
 import { isRateLimited } from "@/lib/rateLimit";
 import { checkBoss, getMission, passMark, tierPoints } from "@/tech";
+import { getLabMission, quizScore } from "@/tech/missions";
 
 // POST /api/techcity/score — re-checks a mission's boss answers on the server
 // and gives League points to signed-in players (once per mission).
@@ -18,19 +19,23 @@ export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
 
+  // Game missions (code labs) are checked by their quiz; classic missions by their boss round.
+  const lab = getLabMission(parsed.data.missionId);
   const mission = getMission(parsed.data.missionId);
-  if (!mission || parsed.data.answers.length !== mission.boss.length) return NextResponse.json({ error: "Unknown mission" }, { status: 400 });
+  const expected = lab ? lab.quiz.length : mission?.boss.length;
+  if (!expected || parsed.data.answers.length !== expected) return NextResponse.json({ error: "Unknown mission" }, { status: 400 });
 
-  const score = mission.boss.filter((task, i) => checkBoss(task, parsed.data.answers[i])).length;
-  const passed = score >= passMark(mission.boss.length);
+  const score = lab ? quizScore(lab, parsed.data.answers.map(Number)) : mission!.boss.filter((task, i) => checkBoss(task, parsed.data.answers[i])).length;
+  const passed = score >= passMark(expected);
   const user = await getCurrentUser();
   if (!user || !passed) return NextResponse.json({ score, passed, saved: false });
 
-  const points = tierPoints[mission.tier];
+  const id = lab ? lab.id : mission!.id;
+  const points = lab ? lab.points : tierPoints[mission!.tier];
   try {
     const { players, scores } = await getCollections();
     const player = await players.findOne({ _id: user.id });
-    await scores.insertOne({ userId: user.id, levelKey: `tech:${mission.id}`, points, campus: player?.campus ?? null, createdAt: new Date() });
+    await scores.insertOne({ userId: user.id, levelKey: `tech:${id}`, points, campus: player?.campus ?? null, createdAt: new Date() });
     await players.updateOne({ _id: user.id }, { $inc: { points }, $setOnInsert: { name: user.name, campus: null } }, { upsert: true });
     return NextResponse.json({ score, passed, saved: true });
   } catch (error) {

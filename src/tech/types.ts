@@ -4,7 +4,7 @@ import type { Locale, Text } from "@/i18n/config";
 // All puzzles are data: a mission is just a list of tasks the engine knows how to play.
 
 export type Tier = 0 | 1 | 2; // 0 Explorer (school) · 1 Builder (college) · 2 Pro (university & work)
-export type DistrictId = "cyber" | "data" | "code";
+export type DistrictId = "cyber" | "data" | "code" | "ai" | "harbor";
 export type Words = string | Text; // plain text (code, URLs, passwords) or translated text
 
 export const words = (value: Words, locale: Locale) => (typeof value === "string" ? value : value[locale]);

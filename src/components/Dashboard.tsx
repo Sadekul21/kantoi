@@ -16,7 +16,7 @@ import { statusOrder, statusWeight, topicStatus, useMathProgress, type TopicStat
 import { aiLevels } from "@/data/aiBohong";
 import { scamLevels } from "@/data/scamHunter";
 import { faktaPosts } from "@/data/faktaAuta";
-import { missions as techMissions } from "@/tech";
+import { allMissionIds } from "@/tech/engine/progress";
 
 type Sync = "syncing" | "synced" | "failed";
 
@@ -57,7 +57,7 @@ export default function Dashboard({ locale }: { locale: Locale }) {
     { label: common.home.aiTitle, href: `/${locale}/play/ai-bohong`, value: done("ai"), total: aiLevels.length },
     { label: common.home.scamTitle, href: `/${locale}/play/scam-hunter`, value: done("scam"), total: scamLevels.length },
     { label: common.home.faktaTitle, href: `/${locale}/play/fakta-auta`, value: done("fakta"), total: faktaPosts.length },
-    { label: common.nav.tech, href: `/${locale}/tech`, value: done("tech"), total: techMissions.length },
+    { label: common.nav.tech, href: `/${locale}/tech`, value: done("tech"), total: allMissionIds().length },
   ];
   const kindLabel = { practice: ui.actPractice, test: ui.actTest, master: ui.actMaster };
   const timeFormat = new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : locale === "ms" ? "ms-MY" : "en-MY", { dateStyle: "medium", timeStyle: "short" });

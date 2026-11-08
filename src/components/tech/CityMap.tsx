@@ -5,19 +5,14 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Pencil } from "lucide-react";
 import { tr, type Locale } from "@/i18n/config";
-import { districts, missions, rankFor, type DistrictId } from "@/tech";
+import { rankFor, type DistrictId } from "@/tech";
+import { allMissionIds, zoneMissionIds } from "@/tech/engine/progress";
+import { getZone, zones } from "@/tech/zones";
 import { getLabsUI } from "@/tech/labsUi";
 import { getTechUI } from "@/tech/ui";
 import { useTechProgress } from "@/tech/store";
-import { districtStyle } from "@/tech/theme";
 import { AgentAvatar, AgentCreator } from "./Agent";
 
-// Where each building's door is on the map (percent of width / height).
-const doors: Record<DistrictId, { x: number; y: number }> = {
-  code: { x: 20, y: 62 },
-  cyber: { x: 77, y: 44 },
-  data: { x: 79, y: 86 },
-};
 const plaza = { x: 47, y: 64 };
 
 
@@ -42,6 +37,8 @@ function CityArt() {
       <path d="M160 285 Q300 300 376 296 Q470 292 616 205" stroke="#24505A" strokeWidth="34" fill="none" strokeLinecap="round" />
       <path d="M376 296 Q470 330 560 395" stroke="#24505A" strokeWidth="34" fill="none" strokeLinecap="round" />
       <path d="M160 285 Q300 300 376 296 Q470 292 616 205 M376 296 Q470 330 560 395" stroke="#FFD23F" strokeOpacity="0.5" strokeWidth="2" strokeDasharray="10 12" fill="none" />
+      <path d="M376 296 Q392 250 400 194 M376 296 Q300 384 236 398" stroke="#24505A" strokeWidth="30" fill="none" strokeLinecap="round" />
+      <path d="M376 296 Q392 250 400 194 M376 296 Q300 384 236 398" stroke="#FFD23F" strokeOpacity="0.5" strokeWidth="2" strokeDasharray="10 12" fill="none" />
       {/* plaza */}
       <ellipse cx="376" cy="296" rx="62" ry="26" fill="#1E3A40" stroke="#5EEAD4" strokeOpacity="0.4" strokeWidth="2" />
       <circle cx="376" cy="290" r="9" fill="#FF6B2C" />
@@ -89,13 +86,48 @@ function CityArt() {
         <rect x="620" y="360" width="30" height="30" rx="5" fill="#083344" />
       </g>
 
+      {/* AI NEXUS — glass tower with a neural network */}
+      <g>
+        <rect x="352" y="48" width="96" height="140" rx="10" fill="#9D174D" />
+        <rect x="362" y="58" width="76" height="80" rx="6" fill="#FBCFE8" opacity="0.2" />
+        {[
+          [374, 74],
+          [374, 102],
+          [374, 126],
+          [400, 88],
+          [400, 116],
+          [426, 100],
+        ].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r="5" fill="#F9A8D4" />
+        ))}
+        <path d="M374 74 L400 88 L426 100 M374 102 L400 88 M374 102 L400 116 L426 100 M374 126 L400 116" stroke="#FCE7F3" strokeWidth="1.5" opacity="0.8" />
+        <line x1="400" y1="48" x2="400" y2="24" stroke="#F472B6" strokeWidth="4" />
+        <circle cx="400" cy="20" r="6" fill="#FFD23F" />
+        <rect x="384" y="156" width="32" height="32" rx="6" fill="#500724" />
+      </g>
+
+      {/* TECH HARBOR — warehouse of servers */}
+      <g>
+        <rect x="70" y="350" width="160" height="80" fill="#9A3412" />
+        <path d="M60 352 L150 312 L240 352 Z" fill="#C2410C" />
+        {[0, 1, 2].map((i) => (
+          <g key={i}>
+            <rect x={84 + i * 26} y="364" width="18" height="40" rx="2" fill="#1C1917" />
+            <circle cx={93 + i * 26} cy="372" r="2" fill="#4ADE80" />
+            <circle cx={93 + i * 26} cy="382" r="2" fill="#FACC15" />
+          </g>
+        ))}
+        <rect x="166" y="372" width="40" height="58" rx="4" fill="#431407" />
+        <path d="M222 312 v-30 M214 290 h16" stroke="#FDBA74" strokeWidth="3" />
+      </g>
+
       {/* trees */}
       {[
-        [300, 380],
-        [330, 200],
-        [470, 160],
+        [320, 440],
+        [300, 215],
+        [490, 175],
         [270, 120],
-        [60, 330],
+        [36, 300],
       ].map(([x, y]) => (
         <g key={`${x}-${y}`}>
           <rect x={x - 3} y={y} width="6" height="16" fill="#3B2314" />
@@ -115,10 +147,10 @@ export default function CityMap({ locale }: { locale: Locale }) {
   const [walkTo, setWalkTo] = useState<DistrictId | null>(null);
   const xp = progress?.xp ?? 0;
   const { rank, next } = rankFor(xp);
-  const doneCount = Object.keys(progress?.done ?? {}).length;
+  const doneCount = allMissionIds().filter((id) => progress?.done[id]).length;
   const toNext = next ? Math.round(((xp - rank.xp) / (next.xp - rank.xp)) * 100) : 100;
   const agent = progress?.agent;
-  const pos = walkTo ? doors[walkTo] : plaza;
+  const pos = walkTo ? getZone(walkTo)!.door : plaza;
 
   function go(id: DistrictId) {
     if (walkTo) return;
@@ -145,7 +177,7 @@ export default function CityMap({ locale }: { locale: Locale }) {
             </div>
             <p className="mt-1 text-sm font-semibold text-body">
               {xp} {ui.xp}
-              {next ? ` · ${next.xp - xp} ${ui.nextRank}` : ""} · {doneCount}/{missions.length} {ui.missionsDone}
+              {next ? ` · ${next.xp - xp} ${ui.nextRank}` : ""} · {doneCount}/{allMissionIds().length} {ui.missionsDone}
             </p>
           </div>
           {agent && (
@@ -164,10 +196,11 @@ export default function CityMap({ locale }: { locale: Locale }) {
         </div>
         <div className="relative aspect-[16/11] w-full sm:aspect-[16/9]">
           <CityArt />
-          {districts.map((d) => {
-            const done = missions.filter((m) => m.district === d.id && progress?.done[m.id]).length;
-            const total = missions.filter((m) => m.district === d.id).length;
-            const door = doors[d.id];
+          {zones.map((d) => {
+            const ids = zoneMissionIds(d.id);
+            const done = ids.filter((id) => progress?.done[id]).length;
+            const total = ids.length;
+            const door = d.door;
             return (
               <button
                 key={d.id}
@@ -175,7 +208,7 @@ export default function CityMap({ locale }: { locale: Locale }) {
                 onClick={() => go(d.id)}
                 aria-label={`${tr(d.name, locale)} · ${done}/${total} ${ui.missions}`}
                 className="group absolute -translate-x-1/2 -translate-y-full"
-                style={{ left: `${door.x}%`, top: `${door.y - (d.id === "data" ? 16 : 14)}%` }}
+                style={{ left: `${door.x}%`, top: `${door.y - (d.id === "data" || d.id === "harbor" ? 16 : 14)}%` }}
               >
                 <span className="flex flex-col items-center rounded-xl border-2 border-white/80 bg-white px-2 py-1 text-ink shadow-lg transition group-hover:-translate-y-1 group-hover:border-orange sm:px-3 sm:py-1.5">
                   <span className="whitespace-nowrap font-display text-[11px] font-extrabold sm:text-base">
@@ -195,32 +228,29 @@ export default function CityMap({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        {districts
-          .slice()
-          .sort((a, b) => (a.id === "code" ? -1 : b.id === "code" ? 1 : 0))
-          .map((district) => {
-            const list = missions.filter((m) => m.district === district.id);
-            const done = list.filter((m) => progress?.done[m.id]).length;
-            const style = districtStyle[district.id];
-            return (
-              <Link key={district.id} href={`/${locale}/tech/${district.id}`} className={`group flex flex-col justify-between gap-4 rounded-[24px] p-5 transition hover:-translate-y-1 hover:shadow-xl ${style.card}`}>
-                <div>
-                  <span className="text-4xl" aria-hidden="true">
-                    {district.emoji}
-                  </span>
-                  <h2 className="mt-2 font-display text-2xl font-extrabold">{tr(district.name, locale)}</h2>
-                  <p className={`mt-1 text-sm leading-relaxed ${style.soft}`}>{tr(district.tagline, locale)}</p>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-bold ring-1 ring-current/20">
-                    {done}/{list.length} {ui.missions}
-                  </span>
-                  <span className="rounded-xl bg-orange px-4 py-2 font-extrabold text-white shadow-[0_4px_0_#C2410C] transition group-hover:translate-x-1">{ui.enter} →</span>
-                </div>
-              </Link>
-            );
-          })}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {zones.map((zone) => {
+          const ids = zoneMissionIds(zone.id);
+          const done = ids.filter((id) => progress?.done[id]).length;
+          return (
+            <Link key={zone.id} href={`/${locale}/tech/${zone.id}`} className={`group flex flex-col justify-between gap-4 rounded-[24px] p-5 transition hover:-translate-y-1 hover:shadow-xl ${zone.colors.card}`}>
+              <div>
+                <span className="text-4xl" aria-hidden="true">
+                  {zone.emoji}
+                </span>
+                <p className={`mt-2 text-xs font-extrabold uppercase tracking-wide ${zone.colors.soft}`}>{tr(zone.domain, locale)}</p>
+                <h2 className="font-display text-2xl font-extrabold">{tr(zone.name, locale)}</h2>
+                <p className={`mt-1 text-sm leading-relaxed ${zone.colors.soft}`}>{tr(zone.tagline, locale)}</p>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-bold ring-1 ring-current/20">
+                  {done}/{ids.length} {ui.missions}
+                </span>
+                <span className="rounded-xl bg-orange px-4 py-2 font-extrabold text-white shadow-[0_4px_0_#C2410C] transition group-hover:translate-x-1">{ui.enter} →</span>
+              </div>
+            </Link>
+          );
+        })}
       </div>
     </div>
   );
