@@ -14,16 +14,17 @@ export const localStore: ProgressStore = { complete: (id, r) => saveMission(id, 
 
 export type LevelState = { module: Module; unlocked: boolean; complete: boolean; comingSoon: boolean; done: number };
 
-// A level unlocks only when every mission in the levels before it is complete.
-// Planned modules with no missions yet ("coming soon") don't block the path.
+// Level 0 of every stage is always open. Level N opens once the nearest earlier level that has
+// missions has at least one cleared, so no stage is ever fully locked. Empty ("coming soon")
+// levels never block the path.
 export function levelStates(zone: DistrictId, tier: Tier, progress: TechProgress | null): LevelState[] {
   const stage = curriculum[zone].find((s) => s.tier === tier)!;
   let open = true;
   return stage.levels.map((module) => {
     const done = module.missionIds.filter((id) => progress?.done[id]).length;
-    const complete = done === module.missionIds.length;
-    const state = { module, unlocked: open, complete: complete && module.missionIds.length > 0, comingSoon: module.missionIds.length === 0, done };
-    if (!complete) open = false;
+    const empty = module.missionIds.length === 0;
+    const state = { module, unlocked: module.level === 0 || open, complete: !empty && done === module.missionIds.length, comingSoon: empty, done };
+    if (!empty) open = state.unlocked && done > 0;
     return state;
   });
 }

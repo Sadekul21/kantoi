@@ -6,6 +6,8 @@ import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Circle, Heart, Ligh
 import Mascot from "@/components/brand/Mascot";
 import { tr, type Locale } from "@/i18n/config";
 import { localStore } from "@/tech/engine/progress";
+import { noteAttempt, savedStars } from "@/tech/store";
+import Celebration from "../Celebration";
 import { runQuest, type QuestRun } from "@/tech/quest/engine";
 import { questLevels } from "@/tech/quest/levels";
 import type { Goal, QuestLevel } from "@/tech/quest/types";
@@ -39,7 +41,7 @@ export default function QuestPlayer({ locale, levelId }: { locale: Locale; level
   const [showEx, setShowEx] = useState(false);
   const [hints, setHints] = useState(0);
   const [fails, setFails] = useState(0);
-  const [result, setResult] = useState<{ stars: number; gained: number; verified: boolean } | null>(null);
+  const [result, setResult] = useState<{ stars: number; gained: number; coins: number; verified: boolean } | null>(null);
   const finished = run !== null && !playing && idx >= Math.max(0, run.frames.length - 1);
   const next = questLevels.find((l) => l.order === level.order + 1);
   const prevLevel = questLevels.find((l) => l.order === level.order - 1);
@@ -65,8 +67,9 @@ export default function QuestPlayer({ locale, levelId }: { locale: Locale; level
     savedFor.current = run;
     const stars = hints === 0 && fails === 0 ? 3 : hints <= 1 && fails <= 2 ? 2 : 1;
     const xp = Math.max(Math.round(level.xp / 2), level.xp - hints * HINT_COST);
+    const coins = Math.max(0, stars - savedStars(level.id)) * 10;
     const gained = localStore.complete(level.id, { stars, xp, points: level.points });
-    const timer = window.setTimeout(() => setResult({ stars, gained, verified: false }), 350);
+    const timer = window.setTimeout(() => setResult({ stars, gained, coins, verified: false }), 350);
     fetch("/api/techcity/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ missionId: level.id, answers: [], code }) })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => data?.saved && setResult((r) => (r ? { ...r, verified: true } : r)))
@@ -75,6 +78,7 @@ export default function QuestPlayer({ locale, levelId }: { locale: Locale; level
   }, [finished, run, hints, fails, level, code]);
 
   function start() {
+    noteAttempt(level.id);
     const r = runQuest(level, code);
     setRun(r);
     setIdx(0);
@@ -246,7 +250,8 @@ export default function QuestPlayer({ locale, levelId }: { locale: Locale; level
 
       {result && (
         <div role="dialog" aria-modal="true" aria-label={ui.victory} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="quest-pop w-full max-w-md rounded-[28px] border-4 border-[#F59E0B] bg-gradient-to-b from-[#FFFBEB] to-white p-6 text-center shadow-2xl">
+          <div className="quest-pop relative w-full max-w-md overflow-hidden rounded-[28px] border-4 border-[#F59E0B] bg-gradient-to-b from-[#FFFBEB] to-white p-6 text-center shadow-2xl">
+            <Celebration xp={result.gained} coins={result.coins} accent="#B45309" />
             <p className="font-display text-4xl font-extrabold text-[#B45309]">🏆 {ui.victory}</p>
             <p className="mt-1 font-bold text-body">
               {level.emoji} {tr(level.title, locale)} · {ui.linesUsed(run?.lines ?? 0)}

@@ -3,12 +3,12 @@ import type { LabMission } from "./types";
 
 const t = (en: string, ms: string, zh: string): Text => ({ en, ms, zh });
 
-// TECH HARBOR · Explorer · Level 2 — topology first: which device plugs into which, and why.
+// TECH HARBOR · Explorer · Level 0 — topology first: which device plugs into which, and why.
 export const wireTheCafe: LabMission = {
   id: "wire-the-cafe",
   zone: "harbor",
   stage: 0,
-  level: 2,
+  level: 0,
   emoji: "🔌",
   title: t("Wire the Gaming Café", "Sambung Kafe Permainan", "给游戏咖啡馆接线"),
   story: t(
@@ -87,12 +87,12 @@ export const wireTheCafe: LabMission = {
   ],
 };
 
-// TECH HARBOR · Builder · Level 2 — plan and type a full IP configuration from scratch.
+// TECH HARBOR · Builder · Level 0 — plan and type a full IP configuration from scratch.
 export const officeSetup: LabMission = {
   id: "office-network-setup",
   zone: "harbor",
   stage: 1,
-  level: 2,
+  level: 0,
   emoji: "🏢",
   title: t("Set Up the New Office", "Sediakan Pejabat Baharu", "配置新办公室"),
   story: t(

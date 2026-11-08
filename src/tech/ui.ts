@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/config";
 const en = {
   name: "Tech City",
   badge: "NEW · KANTOI Tech City",
+  profileLink: "Profile & leaderboard",
   motto: "Explore. Build. Defend. Analyze. Innovate.",
   heroTitle: "Learn tech like it's your first job —",
   heroTitle2: "one mission at a time.",
@@ -73,6 +74,7 @@ export type TechUI = typeof en;
 const ms: TechUI = {
   name: "Bandar Teknologi",
   badge: "BAHARU · Bandar Teknologi KANTOI",
+  profileLink: "Profil & papan pendahulu",
   motto: "Teroka. Bina. Pertahan. Analisis. Inovasi.",
   heroTitle: "Belajar teknologi seperti kerja pertama anda —",
   heroTitle2: "satu misi demi satu misi.",
@@ -137,6 +139,7 @@ const ms: TechUI = {
 const zh: TechUI = {
   name: "科技城",
   badge: "全新 · KANTOI 科技城",
+  profileLink: "档案与排行榜",
   motto: "探索 · 构建 · 防御 · 分析 · 创新",
   heroTitle: "像第一份工作一样学科技——",
   heroTitle2: "一次完成一个任务。",

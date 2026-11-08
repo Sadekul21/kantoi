@@ -2,8 +2,8 @@
 
 import { forwardRef } from "react";
 
-const KW = "let|const|var|function|if|else|while|for|return|break|continue|true|false|null";
-const TOKEN = new RegExp(`(\\/\\/.*$|#.*$)|("(?:[^"\\\\]|\\\\.)*"?|'(?:[^'\\\\]|\\\\.)*'?)|(\\b\\d+(?:\\.\\d+)?\\b)|(\\b(?:${KW})\\b)|(\\bhero\\b)|(\\.[A-Za-z_]\\w*)`, "g");
+const KW = "let|const|var|function|if|elif|else|while|for|in|not|and|or|pass|return|break|continue|true|false|null|True|False";
+const TOKEN = new RegExp(`(\\/\\/.*$|#.*$)|("(?:[^"\\\\]|\\\\.)*"?|'(?:[^'\\\\]|\\\\.)*'?)|(\\b\\d+(?:\\.\\d+)?\\b)|(\\b(?:${KW})\\b)|(\\b(?:hero|firewall|packet)\\b)|(\\.[A-Za-z_]\\w*)`, "g");
 
 // Colour one line of code (comments, strings, numbers, keywords, hero, methods).
 function Highlight({ line }: { line: string }) {

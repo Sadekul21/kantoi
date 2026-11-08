@@ -9,7 +9,19 @@ import { getMission, tierPoints, tierXp } from "./index";
 // so it syncs to the account and shows on the dashboard.
 
 export type Agent = { name: string; suit: number; gear: number };
-export type TechProgress = { done: Record<string, { stars: number; at: number }>; xp: number; agent?: Agent; streak?: { day: string; count: number } };
+// log: real play history (wins and attempts) used by the profile; tries: attempts per mission.
+export type LogEntry = { id: string; at: number; ok: boolean; stars: number; xp: number };
+export type TechProgress = {
+  done: Record<string, { stars: number; at: number }>;
+  xp: number;
+  agent?: Agent;
+  streak?: { day: string; count: number };
+  coins?: number;
+  best?: number;
+  tries?: Record<string, number>;
+  log?: LogEntry[];
+};
+const LOG_MAX = 300;
 
 const KEY = "kantoi-tech";
 const EVENT = "kantoi-tech-change";
@@ -43,9 +55,14 @@ export function saveMission(id: string, stars: number, reward?: { xp: number; po
   const old = progress.done[id];
   const firstTime = !old;
   const gained = firstTime ? (reward?.xp ?? tierXp[mission!.tier]) : 0;
+  const streak = bumpStreak(progress.streak);
+  const coins = Math.max(0, stars - (old?.stars ?? 0)) * 10; // coins for every new star earned
   const next: TechProgress = {
     ...progress,
-    streak: bumpStreak(progress.streak),
+    streak,
+    best: Math.max(progress.best ?? 0, streak.count),
+    coins: (progress.coins ?? 0) + coins,
+    log: [...(progress.log ?? []), { id, at: Date.now(), ok: true, stars, xp: gained }].slice(-LOG_MAX),
     xp: progress.xp + gained,
     done: { ...progress.done, [id]: { stars: Math.max(stars, old?.stars ?? 0), at: Date.now() } },
   };
@@ -57,6 +74,25 @@ export function saveMission(id: string, stars: number, reward?: { xp: number; po
   }
   if (firstTime) recordResult(`tech:${id}`, true, reward?.points ?? tierPoints[mission!.tier]);
   return gained;
+}
+
+// Best stars saved so far for a mission (read straight from storage).
+export const savedStars = (id: string) => load().done[id]?.stars ?? 0;
+
+// Counts one attempt at a mission (a run that started). Failed attempts are logged too.
+export function noteAttempt(id: string, ok = false) {
+  try {
+    const progress = load();
+    const next: TechProgress = {
+      ...progress,
+      tries: { ...progress.tries, [id]: (progress.tries?.[id] ?? 0) + 1 },
+      log: ok ? progress.log : [...(progress.log ?? []), { id, at: Date.now(), ok: false, stars: 0, xp: 0 }].slice(-LOG_MAX),
+    };
+    window.localStorage.setItem(KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event(EVENT));
+  } catch {
+    // ignore
+  }
 }
 
 export function saveAgent(agent: Agent) {

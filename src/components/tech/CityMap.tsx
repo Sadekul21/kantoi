@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Pencil } from "lucide-react";
+import { Pencil, Trophy } from "lucide-react";
 import { tr, type Locale } from "@/i18n/config";
 import { rankFor, type DistrictId } from "@/tech";
 import { allMissionIds, zoneMissionIds } from "@/tech/engine/progress";
@@ -68,9 +68,12 @@ export default function CityMap({ locale }: { locale: Locale }) {
             </div>
             <p className="mt-1 text-sm font-semibold text-body">
               {xp} {ui.xp}
-              {next ? ` · ${next.xp - xp} ${ui.nextRank}` : ""} · {doneCount}/{allMissionIds().length} {ui.missionsDone}
+              {next ? ` · ${next.xp - xp} ${ui.nextRank}` : ""} · {doneCount}/{allMissionIds().length} {ui.missionsDone} · 🪙 {progress?.coins ?? 0}
             </p>
           </div>
+          <Link href={`/${locale}/tech/profile`} className="flex items-center gap-1.5 rounded-xl bg-ink px-3 py-2 text-sm font-bold text-white hover:brightness-110">
+            <Trophy size={14} /> {ui.profileLink}
+          </Link>
           {agent && (
             <button type="button" onClick={() => setEditing(true)} className="flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-sm font-bold hover:bg-page">
               <Pencil size={14} /> {labs.edit}

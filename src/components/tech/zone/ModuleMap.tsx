@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Lock } from "lucide-react";
+import { CheckCircle2, Lock, Hourglass } from "lucide-react";
 import { tr, type Locale } from "@/i18n/config";
 import type { DistrictId, Tier } from "@/tech";
 import { levelStates } from "@/tech/engine/progress";
@@ -23,7 +23,9 @@ export default function ModuleMap({ locale, zone, tier, progress, accent }: { lo
         const { module } = s;
         const badge = s.complete ? (
           <CheckCircle2 size={26} className="text-white" />
-        ) : !s.unlocked || s.comingSoon ? (
+        ) : s.comingSoon ? (
+          <Hourglass size={20} className="text-muted" />
+        ) : !s.unlocked ? (
           <Lock size={20} className="text-muted" />
         ) : (
           <span className="font-display text-xl font-extrabold text-white">{module.level}</span>

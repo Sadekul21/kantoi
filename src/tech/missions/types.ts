@@ -4,6 +4,7 @@ import type { CleanTable } from "../engine/dataClean";
 import type { Email } from "../engine/phishing";
 import type { Item, Label, Sample } from "../engine/knn";
 import type { NetState } from "../engine/network";
+import type { Packet as ShieldPacket } from "../engine/shield";
 import type { LogLine, Packet } from "../engine/firewall";
 
 // Config for game missions (play → quiz → result). A validator key tells the
@@ -22,7 +23,10 @@ export type NetworkGame = { type: "network"; state: NetState; target: string; ho
 export type ChartGame = { type: "chart"; table: CleanTable; question: Text; best: "bar" | "line" | "pie"; claims: { text: Text; correct: boolean; why: Text }[] };
 export type LogsGame = { type: "logs"; logs: LogLine[]; attacker: string; busy: string };
 export type FirewallGame = { type: "firewall"; logs: LogLine[]; packets: Packet[]; ports: number[] };
-export type GameConfig = GridGame | InboxGame | PasswordGame | CleanGame | SqlGame | KnnGame | NetworkGame | LogsGame | FirewallGame | ChartGame;
+// Cyber Fort tower defence: a defence script runs on every packet of the wave. Toolbox chips insert code.
+export type ToolChip = { code: string; tip: Text; isNew?: boolean };
+export type ShieldGame = { type: "shield"; wave: ShieldPacket[]; starter: string; tools: ToolChip[]; par: number; maxWrongBlocks?: number; serverHp: number };
+export type GameConfig = GridGame | InboxGame | PasswordGame | CleanGame | SqlGame | KnnGame | NetworkGame | LogsGame | FirewallGame | ChartGame | ShieldGame;
 
 export type LabStep = {
   title: Text;
@@ -52,7 +56,7 @@ export type LabMission = {
   bonusXp?: number; // extra XP for clearing the bonus step
   points: number; // league points on first clear
   quiz: QuizQuestion[];
-  validator: "logic-lab" | "phishing" | "data-clean" | "knn" | "network" | "soc";
+  validator: "logic-lab" | "phishing" | "data-clean" | "knn" | "network" | "soc" | "shield";
 };
 
 export const HINT_COST = 10; // XP lost per hint used

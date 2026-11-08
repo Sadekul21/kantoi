@@ -9,7 +9,7 @@ import TutorCard from "@/components/math/TutorCard";
 import { tr, type Locale } from "@/i18n/config";
 import { BOSS_SECONDS, checkBoss, getDistrict, getMission, missionsFor, passMark, tierXp, tiers, words, type BossTask } from "@/tech";
 import { getTechUI } from "@/tech/ui";
-import { saveMission } from "@/tech/store";
+import { noteAttempt, saveMission } from "@/tech/store";
 import { celebrate } from "@/lib/celebrate";
 import { TaskView } from "./Puzzles";
 
@@ -54,6 +54,7 @@ export default function MissionPlayer({ locale, missionId }: { locale: Locale; m
     const passed = score >= passMark(mission.boss.length);
     const perfect = score === mission.boss.length;
     const stars = !passed ? 0 : perfect && mistakes === 0 ? 3 : perfect || mistakes <= 2 ? 2 : 1;
+    noteAttempt(mission.id, passed);
     const xp = passed ? saveMission(mission.id, stars) : 0;
     setResult({ answers: run.answers, score, passed, stars, xp });
     setBoss(null);

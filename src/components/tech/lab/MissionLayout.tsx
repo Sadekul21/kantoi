@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { ArrowLeft, Lock } from "lucide-react";
@@ -9,10 +10,11 @@ import { curriculum } from "@/tech/curriculum";
 import { localStore } from "@/tech/engine/progress";
 import { getGamesUI } from "@/tech/gamesUi";
 import { HINT_COST, QUIZ_COST, quizScore, type LabMission, type LabStep } from "@/tech/missions";
-import { useTechProgress } from "@/tech/store";
+import { useTechProgress, noteAttempt } from "@/tech/store";
 import { getZone } from "@/tech/zones";
 import { getZoneUI } from "@/tech/zoneUi";
 import ChartGame from "./ChartGame";
+import ShieldGame from "./ShieldGame";
 import CleanGame from "./CleanGame";
 import HintSystem from "./HintSystem";
 import InboxGame from "./InboxGame";
@@ -50,6 +52,8 @@ function StepGame({ locale, step, cleared, onCleared }: { locale: Locale; step: 
       return <FirewallLab {...props} game={step.game} />;
     case "chart":
       return <ChartGame {...props} game={step.game} />;
+    case "shield":
+      return <ShieldGame {...props} game={step.game} />;
   }
 }
 
@@ -86,8 +90,9 @@ export default function MissionLayout({ locale, mission }: { locale: Locale; mis
     const misses = hintCount + (mission.quiz.length - right);
     const stars = misses === 0 ? 3 : misses <= 2 ? 2 : 1;
     // League points need a passing quiz, the same rule the server checks.
+    const coins = Math.max(0, stars - (progress?.done[mission.id]?.stars ?? 0)) * 10;
     const gained = localStore.complete(mission.id, { stars, xp, points: right >= passMark(mission.quiz.length) ? mission.points : 0 });
-    const summary: ResultSummary = { stars, xp, gained, hints: hintCount, hintPenalty, quizRight: right, quizPenalty, bonus, saved: false };
+    const summary: ResultSummary = { stars, xp, gained, coins, hints: hintCount, hintPenalty, quizRight: right, quizPenalty, bonus, saved: false };
     setPhase({ kind: "result", summary });
     fetch("/api/techcity/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ missionId: mission.id, answers: answers.map(String) }) })
       .then((r) => (r.ok ? r.json() : null))
@@ -98,6 +103,7 @@ export default function MissionLayout({ locale, mission }: { locale: Locale; mis
   }
 
   function replay() {
+    noteAttempt(mission.id);
     setPhase({ kind: "step", index: 0 });
     setCleared(mission.steps.map(() => false));
     setHints(mission.steps.map(() => 0));
@@ -106,6 +112,12 @@ export default function MissionLayout({ locale, mission }: { locale: Locale; mis
   }
 
   return (
+    <div className="relative isolate">
+      {/* District backdrop: the mission happens inside the zone's world */}
+      <div className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] overflow-hidden ${zone.colors.card}`} aria-hidden="true">
+        <Image src={zone.banner} alt="" fill sizes="100vw" className="object-cover opacity-25 mix-blend-luminosity" />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-page" />
+      </div>
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-6">
       <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-white" style={{ background: `linear-gradient(90deg, #0B1F24 45%, ${zone.colors.accent}59), #0B1F24` }}>
         <Link href={`/${locale}/tech/${mission.zone}?tier=${mission.stage}`} className="flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-sm font-bold hover:bg-white/20">
@@ -158,6 +170,7 @@ export default function MissionLayout({ locale, mission }: { locale: Locale; mis
           <button
             type="button"
             onClick={() => {
+              noteAttempt(mission.id);
               setPhase({ kind: "step", index: 0 });
               window.scrollTo({ top: 0, behavior: "smooth" });
             }} className="rounded-2xl bg-orange px-6 py-4 text-lg font-extrabold text-white shadow-[0_4px_0_#C2410C] hover:brightness-105">
@@ -254,6 +267,7 @@ export default function MissionLayout({ locale, mission }: { locale: Locale; mis
           </div>
         </div>
       )}
+    </div>
     </div>
   );
 }

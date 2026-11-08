@@ -13,6 +13,7 @@ import ModuleMap from "./ModuleMap";
 import StageSelector from "./StageSelector";
 import XPBar from "./XPBar";
 import ZoneIcon from "../ZoneIcon";
+import ZoneTransition from "./ZoneTransition";
 
 // One page for every zone, styled from zones.ts.
 export default function ZoneLanding({ locale, zoneId, startTier }: { locale: Locale; zoneId: DistrictId; startTier: Tier }) {
@@ -23,6 +24,7 @@ export default function ZoneLanding({ locale, zoneId, startTier }: { locale: Loc
 
   return (
     <div className="mx-auto max-w-4xl px-4 pb-16 pt-6">
+      <ZoneTransition zone={zone.id} name={tr(zone.name, locale)} accent={zone.colors.accent} />
       <Link href={`/${locale}/tech`} className="mb-4 inline-block text-sm font-bold text-cyan hover:underline">
         ← {ui.backToCity}
       </Link>

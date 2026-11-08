@@ -6,14 +6,16 @@ import Mascot from "@/components/brand/Mascot";
 import { tr, type Locale } from "@/i18n/config";
 import type { LabMission } from "@/tech/missions";
 import { getZoneUI } from "@/tech/zoneUi";
+import Celebration from "../Celebration";
 
-export type ResultSummary = { stars: number; xp: number; gained: number; hints: number; hintPenalty: number; quizRight: number; quizPenalty: number; bonus: number; saved: boolean };
+export type ResultSummary = { stars: number; xp: number; gained: number; coins: number; hints: number; hintPenalty: number; quizRight: number; quizPenalty: number; bonus: number; saved: boolean };
 
 // The end screen: stars, XP breakdown, replay and next mission.
 export default function MissionResult({ locale, mission, summary, nextHref, onReplay }: { locale: Locale; mission: LabMission; summary: ResultSummary; nextHref: string | null; onReplay: () => void }) {
   const ui = getZoneUI(locale);
   return (
-    <div className="flex flex-col items-center gap-5 rounded-[28px] border border-line bg-white p-6 text-center sm:p-8">
+    <div className="relative flex flex-col items-center gap-5 overflow-hidden rounded-[28px] border border-line bg-white p-6 text-center sm:p-8">
+      <Celebration xp={summary.gained} coins={summary.coins} />
       <Mascot size={150} mood="wow" className="float-y h-auto w-[130px]" />
       <h2 className="font-display text-3xl font-extrabold">{ui.resultTitle}</h2>
       <p className="text-body">

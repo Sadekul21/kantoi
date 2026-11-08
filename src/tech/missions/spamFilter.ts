@@ -3,13 +3,13 @@ import type { LabMission } from "./types";
 
 const t = (en: string, ms: string, zh: string): Text => ({ en, ms, zh });
 
-// AI NEXUS · Explorer · Level 2 — a k-NN spam filter. Features are [pressure, links & money asks, known sender], each 0–10.
+// AI NEXUS · Explorer · Level 0 — a k-NN spam filter. Features are [pressure, links & money asks, known sender], each 0–10.
 // All brands are fictional; links use made-up domains.
 export const spamFilter: LabMission = {
   id: "spam-filter-robot",
   zone: "ai",
   stage: 0,
-  level: 2,
+  level: 0,
   emoji: "📨",
   title: t("Build a Spam Filter Robot", "Bina Robot Penapis Spam", "打造垃圾信息过滤机器人"),
   story: t(
